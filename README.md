@@ -13,7 +13,7 @@ Proyek akhir *Deep Learning* (Informatika, Universitas Multimedia Nusantara) unt
 | Fase 3. Model deep learning pada SC-20 (`notebooks/04_cnn_bilstm_sc20.ipynb`) | Selesai (versi perombakan, cabang `feat/phase3-rework`) | CNN 3 cabang + Bi-LSTM, 3 *seed*. CE: MF1 80,1 ± 0,4, κ 0,795; *focal*: MF1 80,2 ± 0,9. Selisih terhadap *baseline* (79,2) belum signifikan (p ≥ 0,20) |
 | Fase 4. Benchmark SC-78 (`notebooks/05_cnn_bilstm_sc78.ipynb`) | Selesai | Konfigurasi Fase 3 dibekukan, 10 *fold* identik *baseline*, 3 *seed*. MF1 78,0 ± 0,6, κ 0,774 ± 0,005 (*baseline* 76,5 / 0,739). Lebih baik pada 48 dari 78 subjek (p = 0,005), tetapi gagal parah pada 3 subjek |
 | Fase 5. Ablasi pada SC-20 (`notebooks/06_ablasi_sc20.ipynb`) | Selesai | Sembilan percobaan satu faktor per lengan, 3 *seed*. Hanya konteks waktu yang terbukti (tanpa Bi-LSTM: MF1 −2,3, p Holm 0,001); *loss*, bobot kelas, dan panjang jendela tidak berbeda nyata. Pembagian acak per *epoch* menggelembungkan MF1 10,2 poin. Percobaan konfirmasi SC-78 tidak dijalankan |
-| Fase 6. Uji eksternal ST dan laporan | Belum | |
+| Fase 6. Uji eksternal ST (`notebooks/07_preprocessing_st.ipynb`, `notebooks/08_uji_eksternal_st.ipynb`) | Uji selesai; laporan belum | Model dilatih pada SC, diuji tanpa penyetelan pada 22 subjek ST. CNN: MF1 79,0 ± 0,5, κ 0,761 (SC-78: 78,0); setara SC pada kelompok umur yang sama. Temazepam vs placebo +2,3 poin (p = 0,18), tetapi REM lebih sering tertukar dengan N2. EOG + EMG tetap membantu (+3,2 poin vs EEG saja, p Holm 0,0004) |
 
 Rincian per fase ada di bagian [Progress dan roadmap](#7-progress-dan-roadmap).
 
@@ -272,6 +272,8 @@ Jalankan notebook **berurutan**, dengan kernel `.venv`. Notebook mencari root re
 | `notebooks/02_preprocessing.ipynb` | Dataset lengkap | Grafik `02_*` di `results/figures/`, cache 153 berkas di `data/processed/sc/`, manifes `results/tables/02_cache_manifest.csv` | Sel terakhir (J2) mencetak `153 files, 3.55 GB, ...; 195,469 labelled epochs; max float16 error 0.0078` |
 | `notebooks/03_baseline.ipynb` | Cache notebook 02 | Grafik `03_*` di `results/figures/`, tabel `03_baseline_*.csv` di `results/tables/`, fitur dan prediksi di `data/processed/` | Sel terakhir mencetak `Baseline to beat in phase 3: SC-20 MF1 79.2 / kappa 0.784; SC-78 MF1 76.5 / kappa 0.739` |
 | `notebooks/05_cnn_bilstm_sc78.ipynb` | Cache notebook 02, prediksi notebook 03 dan 04, GPU | Grafik `05_*`, tabel `05_cnn_sc78_*.csv`, *run* per *seed* di `data/processed/cnn_sc78_runs/` | Sel terakhir mencetak `SC-78: CNN + Bi-LSTM MF1 78.0 ± 0.6 vs baseline 76.5; per subject +1.06 points, p = 0.0052`. Sekitar 2,8 jam pada RTX 3050 6 GB; *run* yang terputus dilanjutkan per *fold* |
+| `notebooks/07_preprocessing_st.ipynb` | Dataset lengkap (termasuk `sleep-telemetry/`), cache notebook 02 | Cache 44 berkas di `data/processed/st/`, manifes `results/tables/07_st_manifest.csv`, grafik `07_st_vs_sc_spectra.png` | Sel D mencetak `44 files ...; 42,405 labelled epochs ...`. Sekitar 2 menit, tanpa GPU |
+| `notebooks/08_uji_eksternal_st.ipynb` | Cache notebook 02 dan 07, fitur notebook 03, tabel notebook 05, GPU | Bobot di `data/processed/final_models/`, tabel `08_*.csv`, grafik `08_*`, prediksi `data/processed/st_predictions.npz` | Sel terakhir mencetak `ST: CNN + Bi-LSTM MF1 79.0 ± 0.5, kappa 0.761 (SC-78 cross-validation 78.0); temazepam - placebo +2.33 points, p = 0.176`. Sekitar 45 menit GPU pertama kali; dengan bobot tersimpan sekitar 5 menit |
 
 Estimasi waktu, diukur pada klon bersih di Windows 11 dengan jalur CPU:
 
@@ -302,10 +304,10 @@ Panduan membaca tiap sel (analogi, cara membaca keluaran, pertanyaan latihan) ad
 ├── configs/                  # konfigurasi percobaan (YAML), satu berkas per eksperimen (belum dipakai)
 ├── data/
 │   ├── raw/sleep-edfx/       # dataset PhysioNet, hanya dibaca (tidak di-commit)
-│   └── processed/            # cache pre-processing (sc/), fitur dan prediksi baseline (tidak di-commit)
+│   └── processed/            # cache pre-processing (sc/, st/), fitur, prediksi, bobot model akhir (tidak di-commit)
 ├── docs/
 │   ├── analisis/             # analisis proyek secara menyeluruh
-│   ├── belajar/              # bahan belajar per notebook (01 sampai 06)
+│   ├── belajar/              # bahan belajar per notebook (01 sampai 08)
 │   └── catatan/              # catatan perubahan Ref-1 dan keputusan desain
 ├── notebooks/
 │   ├── 01_eda.ipynb          # EDA
@@ -313,7 +315,9 @@ Panduan membaca tiap sel (analogi, cara membaca keluaran, pertanyaan latihan) ad
 │   ├── 03_baseline.ipynb     # Fase 2: baseline klasik
 │   ├── 04_cnn_bilstm_sc20.ipynb  # Fase 3: CNN multi-cabang + Bi-LSTM pada SC-20
 │   ├── 05_cnn_bilstm_sc78.ipynb  # Fase 4: benchmark SC-78 dengan konfigurasi beku
-│   └── 06_ablasi_sc20.ipynb      # Fase 5: ablasi pada SC-20
+│   ├── 06_ablasi_sc20.ipynb      # Fase 5: ablasi pada SC-20
+│   ├── 07_preprocessing_st.ipynb # Fase 6: pre-processing ST dan pemeriksaan kesetaraan
+│   └── 08_uji_eksternal_st.ipynb # Fase 6: model akhir dan uji eksternal pada ST
 ├── results/
 │   ├── eda/                  # ringkasan EDA (eda_records.json, eda_summary.txt)
 │   ├── ablation/             # hasil baseline awal sebelum pre-processing (riwayat)
@@ -347,7 +351,8 @@ Pustaka pembaca EDF di `scripts/edfx_eda.py` (`read_header`, `read_signals`, `re
 - [x] Fase 3: model deep learning pada SC-20 (versi perombakan; selisih terhadap baseline belum signifikan)
 - [x] Fase 4: benchmark SC-78 (*subject-wise* cross-validation)
 - [x] Fase 5: ablasi pada SC-20 (hanya konteks waktu yang terbukti; konfirmasi pada 78 subjek tidak dijalankan)
-- [ ] Fase 6: uji eksternal ST dan laporan
+- [x] Fase 6a: uji eksternal ST (tanpa penurunan; temazepam menggeser kesalahan REM → N2)
+- [ ] Fase 6b: laporan akhir
 
 ### Rincian Fase 1 (`notebooks/02_preprocessing.ipynb`)
 
@@ -459,6 +464,23 @@ Sembilan percobaan pada SC-20 (20 subjek, 25–34 tahun, tiga *seed*), masing-ma
 
 Penjelasan lengkap ada di `docs/belajar/06_ablasi_sc20_penjelasan.md` dan keputusan K8.
 
+### Uji eksternal Fase 6 (`notebooks/07_preprocessing_st.ipynb`, `notebooks/08_uji_eksternal_st.ipynb`)
+
+Model dilatih pada 70 subjek SC (8 subjek validasi) dan diuji tanpa penyetelan pada Sleep Telemetry: 22 subjek, masing-masing satu malam placebo dan satu malam temazepam (42.405 *epoch* berlabel). Rekaman ST diolah identik dengan SC; EMG mentah 100 Hz diubah menjadi *envelope* 1 Hz yang meniru perangkat kaset.
+
+| Model | MF1 SC-78 (CV) | MF1 ST | Placebo | Temazepam | κ ST |
+|---|---|---|---|---|---|
+| CNN + Bi-LSTM | 78,0 ± 0,6 | 79,0 ± 0,5 | 78,2 | 79,7 | 0,761 |
+| CNN EEG saja | – | 75,9 ± 1,2 | 75,6 | 76,1 | 0,714 |
+| *Baseline* GBDT | 76,5 | 77,6 | 77,6 | 77,5 | 0,739 |
+
+- **Tidak ada penurunan dari SC ke ST.** Subjek ST lebih muda (median 35 vs 57 tahun); pada kelompok umur yang sama MF1 per subjek setara (18–39: 80,4 vs 80,4; 40–59: 73,0 vs 72,7).
+- **Temazepam tidak menurunkan akurasi** (+2,3 poin per subjek, interval −1,1 sampai +5,7, p = 0,18), **tetapi menggeser kesalahan:** sensitivitas REM 85% → 77% (tertukar dengan N2), N3 81% → 89%. Model melebihkan kenaikan N2 akibat obat dan menunjukkan penurunan REM yang tidak dicatat pakar.
+- **EOG dan EMG tetap membantu walaupun distribusinya bergeser:** +3,2 poin per subjek dibanding EEG saja (20 dari 22 subjek, p Holm 0,0004), terutama pada REM.
+- **CNN vs GBDT:** +1,9 poin per subjek (14 dari 22), p Holm 0,14; sejalan dengan SC-78, belum terbukti.
+
+Penjelasan lengkap ada di `docs/belajar/07_preprocessing_st_penjelasan.md`, `docs/belajar/08_uji_eksternal_st_penjelasan.md`, dan keputusan K9.
+
 ### Baseline klasik awal (riwayat, sebelum pre-processing; GBDT dengan fitur buatan tangan, validasi *subject-wise*)
 
 | Konfigurasi | Macro-F1 (%) |
@@ -490,6 +512,7 @@ Dicatat lengkap di [docs/catatan/KEPUTUSAN_DESAIN.md](docs/catatan/KEPUTUSAN_DES
 | K6 | Perombakan Fase 3 pada SC-20: jendela 20 epoch, CNN 3 cabang + Bi-LSTM, CE tanpa bobot kelas sebagai kontrol dan *focal loss* berbobot yang dibenahi, 2 subjek validasi identik dengan baseline, 3 *seed* | Diputuskan (dengan koreksi) |
 | K7 | Fase 4: konfigurasi K6 dibekukan dan dijalankan pada SC-78 dengan fold identik notebook 03, 3 *seed*, kode bersama `src/sleep_dl.py` | Selesai, hasil di K7 |
 | K8 | Fase 5: ablasi satu faktor per lengan pada SC-20 (loss 2×2, konteks waktu, panjang jendela, modalitas, kebocoran) | Diputuskan dan dijalankan |
+| K9 | Fase 6: ST hanya sebagai uji *zero-shot*; *pre-processing* identik SC ditambah tiruan *envelope* EMG; *epoch* EEG datar diabaikan; model akhir dilatih ulang pada 70 subjek SC; pembanding CNN EEG saja dan GBDT | Diputuskan dan dijalankan |
 
 ---
 
@@ -504,6 +527,8 @@ Dicatat lengkap di [docs/catatan/KEPUTUSAN_DESAIN.md](docs/catatan/KEPUTUSAN_DES
 | [docs/belajar/04_cnn_bilstm_sc20_penjelasan.md](docs/belajar/04_cnn_bilstm_sc20_penjelasan.md) | Penjelasan notebook CNN multi-cabang + Bi-LSTM (Fase 3, SC-20) |
 | [docs/belajar/05_cnn_bilstm_sc78_penjelasan.md](docs/belajar/05_cnn_bilstm_sc78_penjelasan.md) | Penjelasan notebook benchmark SC-78 (Fase 4) |
 | [docs/belajar/06_ablasi_sc20_penjelasan.md](docs/belajar/06_ablasi_sc20_penjelasan.md) | Penjelasan notebook ablasi (Fase 5) |
+| [docs/belajar/07_preprocessing_st_penjelasan.md](docs/belajar/07_preprocessing_st_penjelasan.md) | Penjelasan notebook pre-processing Sleep Telemetry (Fase 6) |
+| [docs/belajar/08_uji_eksternal_st_penjelasan.md](docs/belajar/08_uji_eksternal_st_penjelasan.md) | Penjelasan notebook uji eksternal ST (Fase 6) |
 | [docs/catatan/UPDATE_PRESENTASI_FASE1_E-J.md](docs/catatan/UPDATE_PRESENTASI_FASE1_E-J.md) | Bahan presentasi progres pre-processing dan usulan revisi dokumen kerangka penelitian |
 | [docs/catatan/KEPUTUSAN_DESAIN.md](docs/catatan/KEPUTUSAN_DESAIN.md) | Keputusan desain dan alasannya |
 | [docs/catatan/CATATAN_PERUBAHAN_REF1.md](docs/catatan/CATATAN_PERUBAHAN_REF1.md) | Daftar perubahan untuk dokumen kerangka penelitian |

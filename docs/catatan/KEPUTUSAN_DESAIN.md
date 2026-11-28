@@ -233,3 +233,45 @@ Per subjek (n = 78): rerata selisih +1,06 poin, interval *bootstrap* 95% [−0,2
 5. **Lengan konfirmasi pada SC-78 tidak dijalankan** (biaya sekitar dua kali lipat; konfigurasi SC-78 sudah dibekukan lebih dulu). Temuan ini hanya berlaku untuk 20 subjek tersebut.
 6. **Tiga dugaan belum diuji:** penyebab CNN lebih tahan terhadap hilangnya sinyal, penyebab kebocoran lebih parah pada model besar, dan kecenderungan model dengan konteks terlalu mulus.
 7. Proses sempat terhenti beberapa kali (RAM laptop menipis, laptop masuk mode tidur) dan dilanjutkan dari *fold* tersimpan. Semua lengan selesai tanpa galat.
+
+## K9. Uji eksternal pada Sleep Telemetry (Fase 6)
+
+**Status:** Diputuskan dan dijalankan (28 November 2026), diterapkan pada `notebooks/07_preprocessing_st.ipynb` dan `notebooks/08_uji_eksternal_st.ipynb`.
+
+**Keputusan.**
+
+1. **ST hanya dipakai sebagai data uji (*zero-shot*).** Tidak ada pelatihan, penyetelan, maupun pemilihan model yang memakai ST.
+2. ***Pre-processing* ST identik dengan SC** (fungsi notebook 02 disalin tanpa perubahan; bukti: SC4001E yang diproses ulang memberi label dan EMG identik dan selisih EEG/EOG 0,0078 akibat *float16*). Satu langkah tambahan: EMG mentah 100 Hz diubah menjadi *envelope* 1 Hz yang meniru perangkat kaset (Butterworth orde 4 *high-pass* 16 Hz, nilai mutlak, Butterworth orde 2 *low-pass* 0,7 Hz, keduanya *zero-phase*, rata-rata per detik), lalu K4 seperti biasa.
+3. ***Epoch* dengan EEG datar diberi label −1** (simpangan baku Fpz-Cz < 0,05 IQR): 1.260 *epoch*, 62 di antaranya semula berlabel Wake. Sisa 42.405 *epoch* berlabel. Pada SC aturan ini tidak diterapkan (hanya 2 *epoch*), agar cache SC tetap identik.
+4. **Kondisi (placebo/temazepam) diambil dari `ST-subjects.xls`**, bukan dari nama berkas; umur juga dari tabel itu (header EDF lebih muda satu tahun pada 7 subjek).
+5. **Model akhir dilatih ulang** pada 70 subjek SC dengan *early stopping* pada 8 subjek validasi (27, 30, 46, 50, 64, 72, 76, 80; `GroupShuffleSplit`, `random_state = 0`), konfigurasi K6/K7 beku, tiga *seed*. Bobot Fase 4 tidak tersimpan.
+6. **Pembanding:** CNN EEG saja (lengan `eeg_2ch` K8, tiga *seed*) dan *baseline* GBDT K5 yang dilatih pada data latih yang sama. Rencana awal (EEG + EOG) diganti karena pemeriksaan kesetaraan menunjukkan EOG juga bergeser.
+7. **Statistik:** MF1 per subjek, berpasangan; lima perbandingan (temazepam − placebo untuk tiga model, CNN − GBDT, CNN − CNN EEG) dengan koreksi Holm. Pembanding SC-78 seusia memakai MF1 per subjek dari K7.
+
+**Alasan.**
+
+1. ST satu-satunya data yang tidak terpengaruh pemilihan konfigurasi (lihat K7 alasan 1). *Fine-tuning* pada ST akan menghapus sifat itu.
+2. Perangkat kaset menyimpan EMG sebagai *envelope* (header: "HP:16Hz Rectification LP:0.7Hz"), sedangkan ST menyimpan EMG mentah. Tanpa peniruan rantai itu, cabang EMG menerima sinyal dengan bentuk yang sama sekali berbeda.
+3. Tahap tidur tidak dapat ditentukan dari sinyal yang hilang; *epoch* tersebut tetap di urutan sebagai konteks (sejalan dengan K1).
+4. Hanya EEG yang setara penuh antara SC dan ST, sehingga model EEG saja adalah kontrol yang memisahkan efek pergeseran perangkat (EOG/EMG) dari efek obat.
+
+**Hasil pemeriksaan kesetaraan (notebook 07).** Spektrum EEG ST berimpit dengan SC di semua tahap, kecuali puncak *spindle* 12–15 Hz yang lebih kuat (porsi daya N2: SC 2,0%, placebo 3,1%, temazepam 5,5%). EOG ST membawa daya di atas 10 Hz lebih besar. *Envelope* EMG ST memisahkan Wake dari REM lebih tajam (AUC 0,98–0,99 vs 0,88), tetapi median Wake 1,5–1,6 IQR di atas median rekaman (SC 0,3).
+
+**Hasil (28 November 2026; ST 22 subjek, 44 malam, rerata ± simpangan baku tiga *seed*, sekitar 45 menit GPU).**
+
+| | MF1 SC-78 (CV) | MF1 ST | MF1 placebo | MF1 temazepam | κ ST |
+|---|---|---|---|---|---|
+| CNN + Bi-LSTM | 78,0 ± 0,6 | 79,0 ± 0,5 | 78,2 ± 0,4 | 79,7 ± 0,6 | 0,761 ± 0,003 |
+| CNN EEG saja | – | 75,9 ± 1,2 | 75,6 ± 1,2 | 76,1 ± 1,2 | 0,714 ± 0,019 |
+| *Baseline* GBDT | 76,5 | 77,6 | 77,6 | 77,5 | 0,739 |
+
+Per subjek (n = 22, *p* Holm untuk lima perbandingan): temazepam − placebo CNN +2,33 (−1,06; +5,68), p = 0,18 (Holm 0,53); CNN EEG +1,04, GBDT +0,41 (keduanya p > 0,5); CNN − GBDT +1,91 (+0,41; +3,68), 14 dari 22, p = 0,036 (Holm 0,14); CNN − CNN EEG **+3,17 (+1,92; +4,45), 20 dari 22, p = 0,00008 (Holm 0,0004)**.
+
+**Catatan jujur.**
+
+1. **Tidak ada penurunan dari SC ke ST, tetapi angka ST yang lebih tinggi berasal dari umur.** Median umur SC-78 57, ST 35. MF1 per subjek CNN dalam kelompok umur yang sama: 18–39 tahun 80,4 (SC) vs 80,4 (ST); 40–59 tahun 72,7 vs 73,0; 60–79 tahun 72,4 vs 76,5 (hanya 4 subjek ST).
+2. **Temazepam menggeser kesalahan, bukan menurunkan akurasi.** Sensitivitas REM CNN turun dari 85% ke 77% (REM → N2 naik dari 11% ke 21%), sensitivitas N3 naik dari 81% ke 89%. Model melebihkan kenaikan N2 akibat obat (+5,9 vs pakar +3,9 poin persentase) dan menunjukkan penurunan REM (−1,5) yang tidak dicatat pakar (+0,3). GBDT sama (+5,0 dan −1,5). Dugaan penyebab (*spindle* pada *epoch* REM) belum diuji.
+3. **EOG dan EMG tetap membantu meskipun distribusinya bergeser**, terutama pada REM (F1-REM 87,6 vs 79,8 tanpa keduanya).
+4. **Wake lebih sulit di ST** (F1 83,9 vs 93,2 di SC-78), karena Wake hanya sekitar 10% *epoch* ST dan sebagian besar berupa terjaga singkat.
+5. Satu subjek (18, 53 tahun) sulit pada kedua malam untuk semua model (MF1 CNN 63 dan 48); masalahnya pada rekaman, bukan obat.
+6. "Eksternal" hanya dalam perangkat, kondisi, dan subjek: basis data, montase, dan aturan penilaian (R&K) sama dengan SC.
