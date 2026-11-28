@@ -1,0 +1,7 @@
+model,seed,parameters,val MF1,best epoch,minutes
+CNN + Bi-LSTM,0,1089477,74.2,7,7.5
+CNN + Bi-LSTM,1,1089477,74.8,12,10.1
+CNN + Bi-LSTM,2,1089477,73.7,7,6.8
+"CNN + Bi-LSTM, EEG only",0,923397,74.4,13,8.0
+"CNN + Bi-LSTM, EEG only",1,923397,74.0,15,7.8
+"CNN + Bi-LSTM, EEG only",2,923397,72.7,8,5.1
