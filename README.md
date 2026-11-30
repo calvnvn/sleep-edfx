@@ -531,6 +531,7 @@ Dicatat lengkap di [docs/catatan/KEPUTUSAN_DESAIN.md](docs/catatan/KEPUTUSAN_DES
 | [docs/belajar/08_uji_eksternal_st_penjelasan.md](docs/belajar/08_uji_eksternal_st_penjelasan.md) | Penjelasan notebook uji eksternal ST (Fase 6) |
 | [docs/catatan/UPDATE_PRESENTASI_FASE1_E-J.md](docs/catatan/UPDATE_PRESENTASI_FASE1_E-J.md) | Bahan presentasi progres pre-processing dan usulan revisi dokumen kerangka penelitian |
 | [docs/catatan/KEPUTUSAN_DESAIN.md](docs/catatan/KEPUTUSAN_DESAIN.md) | Keputusan desain dan alasannya |
+| [docs/catatan/CATATAN_PRESENTASI_MENYELURUH.md](docs/catatan/CATATAN_PRESENTASI_MENYELURUH.md) | Catatan presentasi seluruh proyek (Fase 0–6): kode utama, grafik, hasil, sintesis |
 | [docs/catatan/CATATAN_PERUBAHAN_REF1.md](docs/catatan/CATATAN_PERUBAHAN_REF1.md) | Daftar perubahan untuk dokumen kerangka penelitian |
 
 ---
