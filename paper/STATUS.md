@@ -3,7 +3,7 @@ Diperbarui: 4 Desember 2026
 
 ## Posisi
 Tahap aktif: Revisi R1 (struktur sesuai arahan dosen) | Langkah terakhir selesai: R5 (dek v4 PPTX + PDF, naskah pembicara dan tanya-jawab v4)
-Titik tinjau berikutnya: R6 (keputusan *commit* git) | Menunggu pengguna: ya (persetujuan *commit*)
+Titik tinjau berikutnya: latihan presentasi dengan stopwatch (maks. 13 menit); peran anggota dan nama presenter | Menunggu pengguna: ya (nama presenter P1–P3)
 
 ## Keputusan pengguna
 - 2026-12-04 (Revisi R1): struktur makalah mengikuti papan tulis dosen: 1 Pendahuluan (1.1 Latar Belakang, 1.2 Rumusan Masalah, 1.3 Tujuan), 2 Metode, 3 Hasil, 4 Diskusi, 5 Kesimpulan. Tinjauan Pustaka dilebur ke 1.1. Ketersediaan Data dan Kode serta Ucapan Terima Kasih dihapus, dan pernyataan kontribusi penulis tidak dibuat. Ditambahkan risiko, tujuan, persamaan, dan kemungkinan penyebab kegagalan per subjek. Slide ikut disesuaikan. Runbook: bagian 11.
@@ -11,6 +11,7 @@ Titik tinjau berikutnya: R6 (keputusan *commit* git) | Menunggu pengguna: ya (pe
 - 2026-12-03: tanpa pernyataan penggunaan alat AI; peran anggota diberikan di Tahap 7 (sampai saat itu P1–P3).
 - 2026-12-03: draf Overleaf teman boleh ditimpa setelah cadangan diunduh.
 - 2026-12-04 (⏸R2): pengguna meminta lanjut ke sinkronisasi Overleaf dan penyesuaian slide; panjang 14 halaman tidak dipersoalkan. Slide revisi cukup dalam bentuk PPTX (Canva tidak diubah).
+- 2026-12-04 (R6): *commit* fa1c9ce langsung di master atas pilihan pengguna. Hanya dek v4 yang dilacak; dek lama, font, PDF cek, dan draf Overleaf teman (memuat email pribadi) masuk .gitignore.
 - 2026-12-04 (⏸R3): dek v4 disetujui pengguna dengan syarat durasi presentasi **maksimal 13 menit**. Naskah dipangkas ke perkiraan 12:35 (117 kata/menit + 5 detik per slide); skrip pembangun dek menolak naskah di atas 13 menit.
 - 2026-12-04 (R5): dek v4 di slides/v4/ (slide_v4.pptx, slide_v4.pdf; dibangun dari v3 oleh slides/v4/skrip/build_v4.py + notes_v4.py, memerlukan add_slide.py dari skill pptx). 23 slide utama (1 Pendahuluan 1–5, 2 Metode 6–11, 3 Hasil 12–19, 4 Diskusi 20–21, 5 Kesimpulan 22–23) + 8 cadangan (24–31). Canva v2/v3 tidak diubah. Audit angka slide yang berubah: 115/115 cocok; naskah_pembicara.md ditulis ulang dari catatan PPTX; tanya_jawab.md dipetakan ke nomor slide v4, jawaban 9 dan 11 diselaraskan dengan Diskusi. isi_slide.md (spesifikasi Canva lama) tidak diperbarui.
 - 2026-12-04 (R4): Overleaf disinkronkan: 5 bagian, main.tex, refs.bib, 7 gambar diunggah; 02_tinjauan dan 07_pernyataan dihapus dari proyek (arsip lokal di _arsip/revisi_r1/). Tidak ada suntingan langsung di Overleaf sejak sinkronisasi 3 Desember. Kompilasi 14 halaman; peringatan identik dengan lokal.
