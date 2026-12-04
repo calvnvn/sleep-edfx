@@ -1,0 +1,88 @@
+\section{Hasil}
+\label{sec:hasil}
+
+\input{tabel/tab_hasil_utama}
+
+\subsection{Hasil Utama pada SC-20 dan SC-78}
+\label{sec:hasilutama}
+
+Pada SC-78, CNN + Bi-LSTM mencapai akurasi 83,6 ± 0,4, \MF{} 78,0 ± 0,6, dan κ 0,774 ± 0,005, dibandingkan 80,7, 76,5, dan 0,739 pada \eng{baseline} GBDT (\cref{tab:hasil}). Per subjek, CNN lebih baik pada 48 dari 78 subjek dengan median selisih +1,6 poin, dan uji Wilcoxon menunjukkan perbedaan yang bermakna ($p$ = 0,005). Namun rerata selisih per subjek, +1,06 poin, memiliki IK 95\% [−0,26; 2,29] yang masih mencakup nol.
+
+Kedua hasil uji itu tidak bertentangan; keduanya mengukur hal yang berbeda. \Cref{fig:persubjek} menunjukkan bahwa sebagian besar subjek berada di atas diagonal, tetapi tiga subjek turun jauh di bawah \eng{baseline}: subjek 36 (−25,0 poin; REM tidak pernah diprediksi dan N3 terbaca sebagai N2), subjek 17 (−15,4; Wake terbaca sebagai REM dan N1), dan subjek 25 (−15,3; N3 hampir tidak pernah dikenali). Ketiga kegagalan muncul pada ketiga \eng{seed}, sehingga bukan akibat inisialisasi acak; karena ketiga \eng{seed} memakai pembagian \eng{fold} yang sama, pengaruh komposisi \eng{fold} belum dapat disingkirkan. Uji Wilcoxon memakai peringkat, sehingga tiga kegagalan itu tercatat sebagai peringkat negatif terbesar, tetapi bobotnya dibatasi oleh peringkat, sedangkan \eng{bootstrap} atas rerata ikut terseret oleh besarnya selisih. Dengan demikian, model lebih baik untuk subjek tipikal, tetapi sesekali gagal besar.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gambar/g5_per_subjek_sc78.pdf}
+\caption{\MF{} per subjek pada SC-78 (rerata tiga \eng{seed}). Kiri: setiap titik satu subjek; titik di atas garis putus-putus berarti CNN lebih baik. Kanan: selisih per subjek yang diurutkan; garis putus-putus adalah rerata selisih.}
+\label{fig:persubjek}
+\end{figure}
+
+Pada SC-20, CNN mencapai \MF{} 80,1 ± 0,4, dibandingkan 79,2 pada \eng{baseline}. Selisih per subjek +0,64 poin (IK 95\% [−0,52; 2,07]; 12 dari 20 subjek; $p$ = 0,475) tidak berbeda bermakna.
+
+\MF{} yang lebih rendah pada SC-78 tidak menandakan model yang memburuk. Pada 20 subjek SC-20 yang sama, model yang dilatih dengan sekitar 63 subjek dalam validasi silang SC-78 justru lebih baik daripada model yang dilatih dengan 17 subjek (+1,15 poin; 14 dari 20 subjek; $p$ = 0,030, eksploratif). Hal ini konsisten dengan dugaan bahwa \MF{} gabungan SC-78 yang lebih rendah berasal dari subjek uji tambahan yang lebih sulit; efek jumlah dan keragaman data latih tidak dapat dipisahkan.
+
+Kesulitan itu sebagian berkaitan dengan usia. \MF{} per subjek kedua model turun sekitar 10 poin dari kelompok 25--39 tahun ke kelompok 80 tahun ke atas (GBDT 79,0 ke 68,7; CNN 80,4 ke 71,2), tetapi korelasi keunggulan CNN dengan usia mendekati nol ($r$ = 0,07). Pada subjek berusia 60 tahun ke atas, keunggulan CNN tidak lebih kecil pada subjek yang EMG-nya ditandai bermasalah (+3,3 poin, 11 subjek) dibandingkan subjek lain (+1,1 poin, 26 subjek; deskriptif).
+
+\subsection{Kinerja per Kelas}
+\label{sec:perkelas}
+
+CNN memberi F1 lebih tinggi pada Wake (93,2 vs 91,8), N1 (52,7 vs 51,0), N2 (85,0 vs 81,5), dan REM (85,6 vs 83,5), dan hampir sama pada N3 (73,7 ± 1,8 vs 74,6). Pola konfusinya mirip pada kedua model (\cref{fig:konfusi}): N1 paling sering tertukar dengan N2 dan Wake, dan N3 dengan N2.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gambar/g4_konfusi_sc78.pdf}
+\caption{Matriks konfusi SC-78, dinormalkan per baris (\%). Diagonal adalah sensitivitas per kelas. CNN: rerata matriks tiga \eng{seed}.}
+\label{fig:konfusi}
+\end{figure}
+
+Sensitivitas N1 dan N3 CNN lebih rendah daripada \eng{baseline} (50,7 vs 60,0 dan 73,2 vs 84,6), tetapi \eng{precision}-nya lebih tinggi (54,8 vs 44,3 dan 74,2 vs 66,7). \eng{Baseline} memakai bobot kelas seimbang dan memprediksi N1 pada 14,9\% \eng{epoch} serta N3 pada 8,5\%, di atas porsi sebenarnya (11,0\% dan 6,7\%). Porsi prediksi CNN tanpa bobot hampir sama dengan porsi sebenarnya (10,2\% dan 6,6\%). Karena itu, perbedaan sensitivitas ini lebih sesuai dijelaskan oleh bobot kelas pada \eng{baseline} daripada oleh kelemahan arsitektur; ablasi \eng{loss} di \cref{sec:hasilablasi} menunjukkan pergeseran serupa ketika bobot kelas ditambahkan ke CNN.
+
+\subsection{Ablasi}
+\label{sec:hasilablasi}
+
+\input{tabel/tab_ablasi}
+
+\Cref{tab:ablasi} dan \cref{fig:forest} merangkum sembilan lengan ablasi. Hanya satu lengan yang berbeda bermakna setelah koreksi Holm: membuang Bi-LSTM, yang menyediakan konteks antar-\eng{epoch}, menurunkan \MF{} menjadi 77,6 ± 0,1, dengan selisih per subjek −2,34 poin (IK 95\% [−3,43; −1,37]); hanya 3 dari 20 subjek yang lebih baik tanpa Bi-LSTM ($p$ Holm < 0,001). Penurunan terbesar terjadi pada N1 (F1 53,0 ke 47,1), REM (87,2 ke 83,2), dan Wake (91,0 ke 88,9). Tanpa konteks, CNN bahkan berada di bawah \eng{baseline} yang memakai konteks ±2 \eng{epoch} (79,2). Hipnogram tanpa Bi-LSTM juga lebih terpecah: prediksi berganti tahap 19,5 kali per jam, dibandingkan 12,3 kali pada label pakar, 15,1 pada \eng{baseline}, dan 10,6--11,5 pada model dengan konteks. Sebaliknya, jendela 10 dan 30 \eng{epoch} tidak berbeda dari jendela 20 (+0,01 dan −0,03 poin).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gambar/g6_forest.pdf}
+\caption{Selisih \MF{} per subjek dengan IK \eng{bootstrap} 95\%. Atas: lengan ablasi SC-20 terhadap model referensi (20 subjek). Bawah: perbandingan pada uji eksternal ST (22 subjek). Penanda terisi: bermakna setelah koreksi Holm dalam keluarga masing-masing.}
+\label{fig:forest}
+\end{figure}
+
+Keempat sel desain \eng{loss} memberi \MF{} 79,9--80,7, dan tidak ada yang berbeda bermakna dari referensi. \eng{Focal loss} berbobot tidak lebih baik daripada CE (−0,07 poin; $p$ = 0,927). Dalam desain 2×2, efek γ = 2 adalah −0,44 poin (IK 95\% [−1,02; 0,13]; $p$ = 0,231), efek bobot kelas +0,37 poin ($p$ = 0,756), dan tidak ada interaksi ($p$ = 0,869). Bobot kelas hanya menggeser ambang keputusan: pada CE, sensitivitas N1 naik dari 50,5\% menjadi 60,4\% dan N3 dari 81,2\% menjadi 84,9\%, tetapi \eng{precision} N1 turun dari 55,9\% menjadi 49,9\% karena porsi prediksi N1 naik dari 6,0\% menjadi 8,0\% (porsi sebenarnya 6,6\%).
+
+Pada tangga modalitas, \MF{} naik landai dari 78,3 (Fpz-Cz saja) ke 79,0 (dua kanal EEG), 79,9 (+ EOG), dan 80,1 (+ EMG). Model Fpz-Cz saja lebih buruk daripada model lengkap sebelum koreksi (−1,75 poin; $p$ = 0,044), tetapi tidak sesudah koreksi Holm ($p$ = 0,352). Tangga yang sama pada GBDT tanpa fitur konteks jauh lebih curam (68,4 ke 76,6), tetapi perbandingan ini tidak sepadan karena tangga CNN memakai konteks. EMG tidak menaikkan \MF{} keseluruhan; F1-REM gabungan lebih tinggi dengan EMG (87,2 vs 85,4; tanpa uji).
+
+\subsection{Kebocoran Data}
+\label{sec:hasilbocor}
+
+Pembagian acak per \eng{epoch} menggelembungkan semua metrik (\cref{tab:ablasi}, bawah). \MF{} CNN naik dari 80,4 menjadi 90,6 (+10,2 poin), F1-N1 dari 54,2 menjadi 75,4, dan κ dari 0,796 menjadi 0,908. Pada GBDT, \MF{} naik dari 79,2 menjadi 86,2 (+7,0 poin) dan F1-N1 dari 49,3 menjadi 63,6. Kenaikan ini semu, karena pada pembagian acak \eng{epoch} tetangga dari malam yang sama ikut berada di data latih. Angka CNN berasal dari satu \eng{seed}; besar selisihnya jauh di atas simpangan baku antar-\eng{seed} (sekitar 0,4 poin), tetapi selisih penggelembungan antara CNN dan GBDT tidak diuji.
+
+\subsection{Uji Eksternal pada Sleep Telemetry}
+\label{sec:hasilst}
+
+\input{tabel/tab_st}
+
+Tanpa penyetelan, CNN + Bi-LSTM mencapai \MF{} 79,0 ± 0,5 dan κ 0,761 ± 0,003 pada ST, dibandingkan 75,9 ± 1,2 untuk CNN EEG saja dan 77,6 untuk GBDT (\cref{tab:st}). Angka ST tidak lebih rendah daripada SC-78, tetapi subjek ST jauh lebih muda. Pada kelompok usia yang sama, \MF{} per subjek hampir sama: 80,4 vs 80,4 pada kelompok termuda (SC 25--39 tahun, 20 subjek; ST 18--39 tahun, 12 subjek) dan 72,7 vs 73,0 pada usia 40--59 tahun (21 dan 6 subjek). Kelompok 60--79 tahun di ST hanya berisi 4 subjek. Perbandingan ini deskriptif, dan jumlah subjek per kelompok kecil. F1-Wake lebih rendah di ST (83,9 vs 93,2 di SC-78), tetapi sensitivitas Wake hampir sama (89,8--91,4\% per kondisi vs 92,0\%). Karena Wake hanya 9,8\% dari \eng{epoch} ST, penurunan F1 ini sebagian besar mencerminkan prevalensi yang lebih rendah, bukan penurunan kemampuan mengenali Wake.
+
+Model lengkap lebih baik daripada model EEG saja pada 20 dari 22 subjek (+3,17 poin; IK 95\% [1,92; 4,45]; $p$ Holm < 0,001), terutama pada REM (F1 87,6 vs 79,8). EMG ST dibuat dengan meniru rantai perangkat kaset, dan skala EOG serta EMG ST bergeser dari SC, tetapi keduanya tetap menambah informasi. CNN lebih baik daripada GBDT pada 14 dari 22 subjek (+1,91 poin; IK 95\% [0,41; 3,68]; $p$ = 0,036), tetapi perbedaan ini tidak bermakna setelah koreksi Holm ($p$ = 0,144).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{gambar/g7_st_konfusi.pdf}
+\caption{Matriks konfusi CNN + Bi-LSTM pada ST, dinormalkan per baris (\%; rerata tiga \eng{seed}). Kiri: malam plasebo. Tengah: malam temazepam. Kanan: selisih temazepam − plasebo (biru: naik; merah: turun). Kotak oranye menandai REM yang terbaca sebagai N2.}
+\label{fig:st}
+\end{figure*}
+
+Temazepam tidak mengubah \MF{} secara bermakna pada ketiga model (CNN +2,33 poin, IK 95\% [−1,06; 5,68], $p$ Holm = 0,529; EEG saja dan GBDT $p$ Holm = 1,000). Urutan kondisi hampir seimbang (plasebo lebih dulu pada 12 subjek dan temazepam lebih dulu pada 10 subjek), sehingga efek malam pertama kecil kemungkinannya mendistorsi selisih ini. Jenis kesalahannya bergeser (\cref{fig:st}). Pada malam temazepam, sensitivitas REM CNN turun dari 85,3\% menjadi 76,9\%, dan porsi REM yang terbaca sebagai N2 naik dari 11,3\% menjadi 20,9\%. Sebaliknya, sensitivitas N3 naik dari 80,8\% menjadi 88,8\%. F1-REM turun dari 90,0 menjadi 85,1, sedangkan F1-N3 naik dari 77,1 menjadi 84,4. Pola yang sama muncul pada model EEG saja (REM terbaca sebagai N2: 22,8\% ke 32,0\%) dan pada GBDT (9,2\% ke 19,2\%). Pergeseran ini tidak didominasi beberapa subjek. Per subjek, porsi REM yang terbaca sebagai N2 pada CNN naik pada 16 dari 22 subjek (median 5,7\% ke 13,5\%; rerata +8,84 poin persentase, IK 95\% [3,96; 13,94]; $p$ Holm = 0,008). Hasil serupa muncul pada GBDT (17 dari 22; $p$ Holm = 0,004) dan model EEG saja (15 dari 22; $p$ Holm = 0,028), sedangkan porsi REM menurut pakar tidak berubah (+0,38 poin persentase, IK 95\% [−2,07; 2,82]; $p$ = 0,750). Analisis ini eksploratif, karena dirumuskan sesudah pola gabungan terlihat.
+
+Akibatnya, komposisi tahap menurut model menyimpang dari komposisi menurut pakar. Menurut pakar, porsi REM hampir tidak berubah di bawah temazepam (+0,3 poin persentase) dan porsi N2 naik 3,9 poin persentase. Menurut CNN, porsi REM turun 1,5 poin persentase dan porsi N2 naik 5,9 poin persentase; GBDT memberi pola serupa (−1,5 dan +5,0).
+
+\subsection{Perbandingan dengan Literatur}
+\label{sec:hasillit}
+
+\input{tabel/tab_literatur}
+
+\Cref{tab:literatur} menempatkan hasil SC-78 di antara model terbitan yang memakai validasi silang per subjek. Rentang \MF{} model-model ini 71,8--79,5, dan model penelitian ini (78,0) berada di tengah jajaran itu: setara dengan AttnSleep dengan masukan tiga \eng{epoch} (78,1)~\cite{eldele2021attention} dan MMASleepNet (77,6), yang memakai masukan yang sama~\cite{zheng2022mmasleepnet}. Tiga model melaporkan \MF{} lebih tinggi: XSleepNet2 (78,7)~\cite{phan2022xsleepnet}, CMT dengan 5 \eng{fold} (79,4)~\cite{pradeepkumar2024toward}, dan SalientSleepNet (79,5) menurut laporan penulisnya sendiri~\cite{jia2021salientsleepnet}. F1-N1 52,7 termasuk kelompok atas, tetapi di bawah CMT (54,3) dan SalientSleepNet (54,2). \eng{Baseline} GBDT (76,5) pun setara dengan beberapa model \eng{deep learning} terbitan (75,1--76,3).

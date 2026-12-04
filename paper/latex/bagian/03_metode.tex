@@ -1,0 +1,112 @@
+\section{Metode}
+\label{sec:metode}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{gambar/g1_pipeline.pdf}
+\caption{Alur penelitian. Baris atas: data Sleep Cassette diolah sekali, lalu dipakai oleh \eng{baseline} GBDT dan CNN + Bi-LSTM dengan validasi silang per subjek. Konfigurasi model dibekukan pada SC-20 sebelum dijalankan pada SC-78. Baris bawah: data Sleep Telemetry diolah dengan fungsi yang sama dan hanya dipakai sebagai data uji; tidak ada model yang dilatih atau dipilih dengan data ini.}
+\label{fig:pipeline}
+\end{figure*}
+
+\Cref{fig:pipeline} merangkum alur penelitian. Semua keputusan pemrosesan, pelatihan, dan pemilihan model diambil dengan data Sleep Cassette, dan data Sleep Telemetry tidak dipakai untuk melatih atau memilih model. Sebelum uji, kesetaraan sinyal ST dan SC diperiksa secara deskriptif, termasuk spektrum per tahap yang memakai label ST. Pemeriksaan ini menetapkan tiruan \eng{envelope} EMG, aturan \eng{epoch} EEG datar, dan penggantian pembanding EEG + EOG menjadi EEG saja karena EOG ST juga bergeser (\cref{sec:preproc,sec:ujist}).
+
+\subsection{Data}
+\label{sec:data}
+
+Penelitian ini memakai PhysioNet Sleep-EDF Database Expanded versi 1.0.0~\cite{kemp2013sleepedfx,kemp2000analysis,pollard2026physionet}, yang tersedia di bawah lisensi \eng{Open Data Commons Attribution} 1.0. Basis data ini memuat dua studi (\cref{tab:data}). Studi Sleep Cassette (SC) merekam orang sehat berusia 25--101 tahun di rumah dengan perekam kaset selama hampir sehari penuh; rerata panjang rekaman 22,7 jam. Studi Sleep Telemetry (ST) merekam 22 subjek berusia 18--79 tahun (menurut lembar data subjek yang menyertai basis data) yang sehat, kecuali mengalami kesulitan ringan untuk memulai tidur. Setiap subjek ST direkam dua malam di rumah sakit: satu malam sesudah temazepam dan satu malam sesudah plasebo. Dokumentasi basis data tidak menyebutkan dosis temazepam, sehingga dosis tidak dibahas di sini.
+
+Setiap rekaman memuat EEG Fpz-Cz dan Pz-Oz serta EOG horizontal pada 100 Hz. EMG dagu pada SC tidak tersimpan mentah, melainkan sebagai \eng{envelope} 1 Hz yang dibuat perangkat; \eng{header} berkas mencatat rantai \eng{high-pass} 16 Hz, penyearahan, dan \eng{low-pass} 0,7 Hz. Pada ST, EMG tersimpan mentah pada 100 Hz. Tahap tidur dinilai teknisi terlatih menurut aturan Rechtschaffen dan Kales (R\&K)~\cite{rechtschaffen1968manual} per \eng{epoch} 30 detik.
+
+Tiga himpunan dibentuk dari data ini. SC-78 (153 rekaman, 78 subjek) adalah data utama untuk validasi silang. SC-20 (39 rekaman dari subjek 0--19, usia 25--34 tahun) adalah bagian dari SC-78 dan dipakai untuk pengembangan, ablasi, dan eksperimen kebocoran. ST (44 rekaman, 22 subjek) hanya dipakai sebagai uji eksternal.
+
+\input{tabel/tab_data}
+
+\subsection{\eng{Pre-processing}}
+\label{sec:preproc}
+
+\textit{Label.} Anotasi hipnogram (urutan tahap tidur sepanjang malam) dipecah menjadi satu label per \eng{epoch} dan dipetakan ke lima kelas AASM~\cite{iber2007aasm}: Wake, N1, N2, N3 (gabungan tahap 3 dan 4 R\&K), dan REM. \eng{Epoch} yang tidak dinilai dan \eng{movement time} diberi label −1. \eng{Epoch} itu tidak dibuang dari urutan, agar dua \eng{epoch} yang berjauhan tidak tampak bersebelahan bagi Bi-LSTM, tetapi tidak dihitung dalam \eng{loss} maupun metrik. Di SC-78 terdapat 298 \eng{epoch} seperti itu di dalam rentang yang dianalisis sesudah \eng{trimming} (0,15\%).
+
+\textit{Trimming.} Rekaman SC mencakup aktivitas siang hari, sehingga 68,8\% \eng{epoch} berlabel Wake. Mengikuti konvensi literatur~\cite{supratak2017deepsleepnet}, setiap rekaman dipotong dari 30 menit sebelum \eng{epoch} tidur pertama sampai 30 menit sesudah \eng{epoch} tidur terakhir. Jumlah Wake turun dari 285.433 menjadi 65.941 \eng{epoch}, sedangkan jumlah \eng{epoch} N1--REM tidak berubah (\cref{fig:kelas}). Hasilnya 195.469 \eng{epoch} berlabel. Jumlah N1, N2, N3, dan REM identik dengan yang dilaporkan Eldele dkk.~\cite{eldele2021attention}, dan totalnya hanya berselisih 10 \eng{epoch} Wake (195.479). Kesamaan ini menunjukkan bahwa data yang dipakai setara dengan data pembanding di literatur.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gambar/g3_distribusi_kelas.pdf}
+\caption{Porsi kelas SC-78 sebelum dan sesudah \eng{trimming}. Pemotongan hanya membuang Wake yang jauh dari periode tidur; N1 dan N3 tetap kelas minoritas.}
+\label{fig:kelas}
+\end{figure}
+
+\textit{Penyaringan dan normalisasi.} EEG dan EOG disaring dengan filter Butterworth orde 4 pada 0,3--35 Hz yang dijalankan maju dan mundur, sehingga tidak ada pergeseran fase. Setiap kanal kemudian dinormalkan per rekaman sesudah \eng{trimming} dengan \eng{robust scaling}, yaitu dikurangi median lalu dibagi rentang antarkuartil (IQR), dan dipotong pada ±20. Normalisasi per rekaman diperlukan karena skala mentah antarrekaman berbeda jauh: rasio IQR terbesar terhadap terkecil mencapai 7,9 untuk Pz-Oz dan 73,5 untuk EMG.
+
+\textit{EMG.} Sebanyak 4,2\% nilai EMG SC bernilai negatif, tersebar di 119 dari 153 rekaman, sehingga logaritma tidak dapat dipakai. EMG dinormalkan dengan \eng{robust scaling}, dipotong ±20, lalu ditransformasi dengan $\operatorname{arcsinh}$, yang menyerupai logaritma untuk nilai besar tetapi terdefinisi untuk nilai negatif. Dari empat cara yang dibandingkan (data mentah, logaritma, \eng{robust scaling}, serta \eng{robust scaling} dengan $\operatorname{arcsinh}$), cara terakhir memberi distribusi paling simetris (kemiringan atau \eng{skewness} −0,874) dan daya pisah Wake–REM tertinggi (luas di bawah kurva ROC atau AUC 0,850, dibandingkan 0,842 pada data mentah). Perbandingan ini memakai label seluruh SC-78; karena selisih AUC kecil dan alasan utama pemilihan adalah simetri distribusi, pengaruhnya terhadap evaluasi diperkirakan dapat diabaikan. EMG tidak di-\eng{upsample}; cabang EMG menerima 30 nilai per \eng{epoch}.
+
+\textit{Pemeriksaan mutu.} Pemeriksaan mencakup nilai tak hingga, amplitudo yang terpotong, EEG datar, dan EMG yang bermasalah. Semua nilai sinyal hingga, dan tidak ada rekaman SC dengan EEG datar. Sebanyak 9 rekaman ditandai karena amplitudonya terpotong, dan 17 rekaman ditandai karena EMG-nya hampir datar atau tidak membedakan Wake dari REM; 11 dari 17 rekaman EMG tersebut milik subjek berusia 80 tahun ke atas. Rekaman ini tidak dibuang, karena membuangnya akan menghilangkan sebagian besar subjek tertua; pengaruhnya dianalisis terpisah.
+
+\textit{Sleep Telemetry.} Rekaman ST diolah dengan fungsi yang sama tanpa perubahan. Kesetaraan pengolahan diperiksa dengan memproses ulang satu rekaman SC: label dan EMG identik, dan selisih EEG/EOG paling besar 0,0078 akibat pembulatan ke presisi setengah (16 bit). Satu langkah ditambahkan untuk EMG: sinyal mentah 100 Hz diubah menjadi \eng{envelope} 1 Hz yang meniru rantai perangkat kaset (\eng{high-pass} Butterworth orde 4 pada 16 Hz, nilai mutlak, \eng{low-pass} orde 2 pada 0,7 Hz, keduanya fase nol, lalu rerata per detik). \eng{Epoch} dengan EEG datar (simpangan baku Fpz-Cz < 0,05 IQR) diberi label −1. Ada 1.260 \eng{epoch} seperti itu; hanya 62 di antaranya semula berlabel, semuanya Wake, dan sisanya memang tidak dinilai. Hasilnya 42.405 \eng{epoch} berlabel: 21.157 dari malam plasebo dan 21.248 dari malam temazepam.
+
+\subsection{\eng{Baseline} GBDT}
+\label{sec:baseline}
+
+Sebagai pembanding tanpa \eng{deep learning}, dipakai \eng{gradient-boosted decision trees} (GBDT) dengan fitur buatan tangan. Setiap \eng{epoch} diringkas menjadi 33 fitur yang mengikuti ciri penilaian tahap tidur. Untuk setiap kanal EEG dihitung 12 fitur: logaritma daya total, daya relatif enam pita (0,5--2, 2--4, 4--8, 8--12, 12--15, dan 15--30 Hz) dari spektrum Welch dengan segmen 4 detik, rasio theta/alfa dan delta/beta, parameter Hjorth \eng{mobility} dan \eng{complexity}, serta kurtosis. EOG diringkas menjadi 5 fitur (daya gerak lambat dan cepat, rasionya, amplitudo puncak-ke-puncak, kurtosis), dan EMG menjadi 4 fitur (rerata, simpangan baku, minimum, maksimum). Fitur dua \eng{epoch} sebelum dan sesudahnya ditempelkan, sehingga setiap baris berisi 165 kolom; tetangga dari rekaman lain diisi nilai hilang.
+
+Klasifikasinya memakai \eng{histogram gradient boosting} dari scikit-learn~\cite{pedregosa2011scikit} dengan laju belajar 0,1, maksimum 31 daun, 63 \eng{bin}, dan bobot kelas seimbang. Pelatihan dihentikan bila \eng{log-loss} pada subjek validasi tidak membaik selama 20 iterasi (maksimum 500). Hiperparameter lain tidak disetel.
+
+\subsection{Arsitektur CNN Multi-Cabang + Bi-LSTM}
+\label{sec:arsitektur}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gambar/g2_arsitektur.pdf}
+\caption{Arsitektur model. Tiga cabang CNN memproses setiap \eng{epoch} secara terpisah; Bi-LSTM membaca deretan vektor 20 \eng{epoch} dan memberi satu prediksi untuk setiap \eng{epoch}.}
+\label{fig:arsitektur}
+\end{figure}
+
+Model terdiri atas dua tahap (\cref{fig:arsitektur}). Tahap pertama mengekstraksi ciri dari setiap \eng{epoch} dengan tiga cabang 1D-CNN, satu untuk setiap jenis sinyal. Cabang EEG (dua kanal) dan EOG mengikuti rancangan dua skala DeepSleepNet~\cite{supratak2017deepsleepnet}: satu jalur memakai \eng{kernel} 50 sampel (0,5 detik, langkah 6) untuk pola cepat seperti \eng{spindle} dan irama alfa, dan jalur lain memakai \eng{kernel} 400 sampel (4 detik, langkah 50) untuk gelombang lambat. Setiap jalur terdiri atas tiga blok konvolusi (konvolusi, \eng{batch normalization}, GELU) dengan \eng{max pooling} dan \eng{dropout}, lalu \eng{global average pooling}. Keluaran kedua jalur digabung dan diproyeksikan menjadi 128 dimensi untuk EEG dan 64 dimensi untuk EOG. Karena EMG hanya berisi 30 nilai per \eng{epoch}, cabangnya cukup dua konvolusi kecil (\eng{kernel} 5 dan 3) yang menghasilkan 32 dimensi. Dengan cabang terpisah, setiap sinyal memiliki filter sendiri, dan cabang tertentu dapat dimatikan pada ablasi.
+
+Tahap kedua memodelkan konteks antar-\eng{epoch}. Vektor gabungan berukuran 224 dinormalkan dengan \eng{layer normalization}, lalu deretan 20 \eng{epoch} berurutan (10 menit) dibaca oleh Bi-LSTM~\cite{hochreiter1997long} dua lapis dengan 128 unit per arah. Lapis linear memetakan keluaran setiap langkah menjadi lima skor kelas, sehingga model memberi prediksi untuk setiap \eng{epoch} di jendela (\eng{many-to-many}), seperti pada SeqSleepNet~\cite{phan2019seqsleepnet}. Jumlah parameter seluruhnya 1.089.477; sebanyak 757.760 di antaranya (69,6\%) berada di Bi-LSTM.
+
+\subsection{Pelatihan}
+\label{sec:pelatihan}
+
+Jendela latih berisi 20 \eng{epoch} berurutan dari satu rekaman, digeser 10 \eng{epoch}; satu \eng{batch} berisi 32 jendela. \eng{Loss} yang dipakai adalah \eng{cross-entropy} (CE) tanpa bobot kelas, dan \eng{epoch} berlabel −1 diabaikan. Optimasi memakai AdamW dengan laju belajar 0,001, \eng{weight decay} 10⁻⁴, jadwal \eng{cosine}, \eng{gradient clipping} 1,0, dan \eng{dropout} 0,3.
+
+Istilah putaran latih dipakai untuk satu kali lewat seluruh data latih, agar tidak tertukar dengan \eng{epoch} 30 detik. Pelatihan berlangsung paling lama 30 putaran latih dengan penghentian dini (\eng{early stopping}): pelatihan dihentikan bila \MF{} pada subjek validasi tidak membaik selama 6 putaran, dan bobot dengan \MF{} validasi terbaik yang dipakai. Saat inferensi, jendela digeser setengah panjangnya dan peluang setiap \eng{epoch} dirata-ratakan atas jendela yang menutupinya. Setiap konfigurasi dilatih dengan tiga \eng{seed} (0, 1, dan 2). Ketiganya memakai pembagian \eng{fold} dan subjek validasi yang sama, sehingga hanya berbeda pada inisialisasi dan urutan data.
+
+Pemilihan CE tanpa bobot dilakukan pada SC-20. Pembandingnya adalah \eng{focal loss}~\cite{lin2017focal} berbobot,
+\begin{equation}
+\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N} w_{y_i}\,\bigl(1-\hat{p}_{i,y_i}\bigr)^{\gamma}\,\log \hat{p}_{i,y_i},
+\label{eq:focal}
+\end{equation}
+dengan $N$ jumlah \eng{epoch} berlabel dalam \eng{batch}, $y_i$ label pakar \eng{epoch} ke-$i$, $\hat{p}_{i,y_i}$ peluang yang diberikan model untuk label itu, γ parameter fokus, dan $w_{y_i}$ bobot kelas label tersebut. Bobot kelas $c$ adalah $w_c \propto 1/\sqrt{f_c}$, dengan $f_c$ frekuensi kelas $c$ di data latih, lalu dinormalkan agar rerata kelima bobot sama dengan 1. CE tanpa bobot adalah kasus γ = 0 dan $w_c = 1$ untuk semua $c$; \eng{focal loss} berbobot (\cref{eq:focal}) memakai γ = 2. Pilihan diambil secara otomatis berdasarkan \MF{} validasi tertinggi; keduanya praktis seri (82,5 dan 82,4), dan data uji SC-20 tidak dipakai untuk memilih. Sebelum pelatihan, implementasi diuji dengan memeriksa bahwa \eng{focal loss} dengan γ = 0 tanpa bobot sama dengan CE dan bahwa model mampu menghafal 16 jendela hingga akurasi 100\%.
+
+\subsection{Protokol Evaluasi}
+\label{sec:protokol}
+
+Semua evaluasi dilakukan per subjek: seluruh rekaman satu subjek selalu berada di sisi yang sama dari pembagian data. SC-20 dievaluasi dengan 20 \eng{fold} (satu subjek uji per \eng{fold}) dan SC-78 dengan 10 \eng{fold} yang dibentuk per kelompok subjek (\texttt{GroupKFold} dari scikit-learn). Di setiap \eng{fold}, sekitar 10\% subjek latih disisihkan sebagai data validasi untuk penghentian dini, sehingga data uji tidak dipakai untuk keputusan apa pun. Pembagian \eng{fold} dan subjek validasi CNN identik dengan \eng{baseline}, sehingga kedua model dinilai pada subjek yang sama. Konfigurasi CNN dibekukan sebelum SC-78 dijalankan, dan tidak ada yang disetel ulang pada SC-78. Ablasi dijalankan sesudah hasil SC-78 diperoleh, sehingga tidak memengaruhi angka SC-78.
+
+Metrik utama adalah \MF{}, karena kelas tidak seimbang. Untuk setiap kelas $c$,
+\begin{equation}
+\mathrm{F1}_c = \frac{2\,\mathrm{TP}_c}{2\,\mathrm{TP}_c + \mathrm{FP}_c + \mathrm{FN}_c}, \qquad \text{\MF{}} = \frac{1}{K}\sum_{c=1}^{K}\mathrm{F1}_c,
+\label{eq:mf1}
+\end{equation}
+dengan $\mathrm{TP}_c$, $\mathrm{FP}_c$, dan $\mathrm{FN}_c$ jumlah positif benar, positif palsu, dan negatif palsu kelas $c$, dan $K$ jumlah kelas yang dinilai; \MF{} dilaporkan dalam persen. Metrik pendamping adalah akurasi dan κ Cohen (\cref{eq:kappa}),
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e},
+\label{eq:kappa}
+\end{equation}
+dengan $p_o$ proporsi \eng{epoch} yang label prediksinya sama dengan label pakar dan $p_e = \sum_c q_c\,\hat{q}_c$ proporsi kesamaan yang diharapkan secara kebetulan, dengan $q_c$ dan $\hat{q}_c$ porsi kelas $c$ menurut pakar dan menurut model. Dua jenis angka dilaporkan dan dibedakan dengan tegas. \textit{Metrik gabungan} dihitung dengan $K$ = 5 atas seluruh \eng{epoch} uji yang digabung dari semua \eng{fold}. Untuk CNN, metrik ini dihitung per \eng{seed}, lalu dilaporkan sebagai rerata ± simpangan baku tiga \eng{seed}. \textit{\MF{} per subjek} dihitung dengan \cref{eq:mf1} hanya atas tahap yang dimiliki subjek itu, sehingga $K$ dapat kurang dari 5, lalu dirata-ratakan atas tiga \eng{seed}. Sensitivitas per kelas adalah diagonal matriks konfusi yang dinormalkan per baris, \eng{precision} adalah diagonal matriks yang dinormalkan per kolom, dan porsi prediksi adalah porsi \eng{epoch} yang diprediksi sebagai kelas itu; untuk CNN, ketiganya dihitung per \eng{seed} lalu dirata-ratakan.
+
+Dua model dibandingkan secara berpasangan per subjek. Untuk setiap perbandingan dilaporkan tiga besaran: rerata selisih \MF{} per subjek dengan interval kepercayaan (IK) 95\% dari \eng{bootstrap} persentil atas subjek (\num{10000} ulangan)~\cite{efron1979bootstrap}, jumlah subjek dengan selisih positif, dan nilai $p$ uji peringkat bertanda Wilcoxon dua sisi~\cite{wilcoxon1945individual}. Uji Wilcoxon memakai peringkat selisih, sehingga hasilnya dapat berbeda dari IK rerata maupun dari hitungan subjek yang lebih baik.
+
+Perbandingan konfirmatori adalah CNN − GBDT pada SC-78, yang ditetapkan sebagai pembanding utama sebelum SC-78 dijalankan, sembilan lengan ablasi terhadap referensi, dan lima perbandingan pada ST. Koreksi Holm~\cite{holm1979simple} diterapkan pada dua keluarga terakhir dan pada satu keluarga eksploratif (\cref{sec:ujist}). Kontras 2×2 \eng{loss} adalah dekomposisi lengan \eng{loss} dan dilaporkan tanpa koreksi. Perbandingan lain, yaitu CNN − GBDT pada SC-20 sebagai data pengembangan, kelompok usia, dan ukuran data latih, bersifat eksploratif dan tidak dikoreksi. Istilah \textit{bermakna} dipakai untuk $p$ < 0,05, sesudah koreksi bila perbandingan termasuk keluarga Holm.
+
+\subsection{Desain Ablasi dan Eksperimen Kebocoran}
+\label{sec:ablasi}
+
+Ablasi dijalankan pada SC-20 dengan model di atas sebagai referensi. Setiap lengan mengubah satu faktor terhadap referensi, kecuali \eng{focal loss} berbobot, yang mengubah γ dan bobot kelas sekaligus dan karena itu dianalisis dalam desain 2×2. Lengan-lengannya adalah (a) Bi-LSTM dibuang sehingga setiap \eng{epoch} diklasifikasi dari ciri CNN-nya sendiri; (b) panjang jendela 10 atau 30 \eng{epoch}, dengan jumlah \eng{epoch} per \eng{batch} dijaga sekitar 640; (c) \eng{loss} dalam desain 2×2, yaitu γ ∈ \{0, 2\} disilangkan dengan bobot kelas \{tanpa, dengan\}; dan (d) tangga modalitas, yaitu pengurangan sinyal masukan secara bertahap: EEG Fpz-Cz saja, EEG dua kanal, dan EEG + EOG. Setiap lengan dibandingkan dengan referensi per subjek.
+
+Besarnya kebocoran data diukur dengan mengulang konfigurasi referensi (satu \eng{seed}) dan \eng{baseline} pada SC-20 dengan pembagian acak per \eng{epoch} dalam 20 \eng{fold}. Pada pembagian ini, \eng{epoch} latih, validasi, dan uji berasal dari malam yang sama. Label \eng{epoch} validasi dan uji disamarkan dari \eng{loss}, tetapi sinyalnya tetap berada di dalam jendela latih sebagai konteks, dan penghentian dini memakai \eng{epoch} validasi dari malam yang sama.
+
+\subsection{Uji Eksternal pada Sleep Telemetry}
+\label{sec:ujist}
+
+Karena validasi silang hanya menyimpan prediksi, bukan model, model akhir dilatih ulang dengan konfigurasi yang sama pada 70 subjek SC, dengan 8 subjek SC sebagai validasi untuk penghentian dini (tiga \eng{seed}). Model kemudian diuji pada ST tanpa pelatihan, penyetelan, atau pemilihan model yang memakai ST (\eng{zero-shot}). EEG adalah satu-satunya sinyal yang setara penuh antara kedua perangkat, sehingga dua pembanding disertakan: CNN + Bi-LSTM yang hanya memakai dua kanal EEG, dan \eng{baseline} GBDT yang dilatih pada data latih yang sama. Lima perbandingan berpasangan per subjek dikoreksi Holm: temazepam − plasebo untuk ketiga model, CNN − GBDT, dan CNN lengkap − CNN EEG saja. Subjek ST lebih muda (median 35 tahun, dibandingkan 57 tahun pada SC-78), sehingga \MF{} per subjek juga dibandingkan secara deskriptif dengan subjek SC-78 dari kelompok usia yang sama. Angka SC dalam perbandingan ini berasal dari model validasi silang. Sebagai analisis eksploratif yang dirumuskan sesudah pola gabungan terlihat, porsi \eng{epoch} REM pakar yang diprediksi N2 dihitung per subjek dan malam (untuk CNN per \eng{seed}, lalu dirata-ratakan). Selisih temazepam − plasebo diuji dengan protokol yang sama dan koreksi Holm atas tiga model.

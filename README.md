@@ -604,4 +604,7 @@ Sitasi standar PhysioNet tercantum di halaman dataset.
 
 ## 14. Penulis
 
-Kelompok 8, mata kuliah *Deep Learning* (AI706), Informatika, Universitas Multimedia Nusantara. Pemilik repositori: Jap Feodrian Calvin (NIM 00000083500).
+Kelompok 8, mata kuliah *Deep Learning* (IF542-F), Informatika, Universitas Multimedia Nusantara:
+- Jap Feodrian Calvin (NIM 00000083500), pemilik repositori
+- Alya Virgia Aurelline (NIM 00000111025)
+- Rio Hawari Putra Hakim (NIM 00000109470)

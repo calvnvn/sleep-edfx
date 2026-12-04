@@ -1,0 +1,24 @@
+% Dibangkitkan oleh paper/tools/buat_tabel.py — jangan disunting langsung.
+\begin{table}[!t]
+\centering
+\caption{Skala eksperimen.}
+\label{tab:skala}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.64\columnwidth}@{}}
+\toprule
+Komponen & Nilai \\
+\midrule
+Himpunan data & SC-78 (153 rekaman, 78 subjek); SC-20 (bagian SC-78); ST (44 rekaman, 22 subjek) \\
+\eng{Epoch} berlabel yang dinilai & 195.469 (SC-78) + 42.405 (ST) = 237.874 \\
+Sinyal masukan & EEG Fpz-Cz, EEG Pz-Oz, EOG horizontal, \eng{envelope} EMG \\
+\eng{Pre-processing} & label R\&K → AASM; \eng{trimming} ±30 menit; filter 0,3--35 Hz; \eng{robust scaling}; $\operatorname{arcsinh}$ EMG; pemeriksaan mutu; ST: tiruan \eng{envelope} EMG \\
+Arsitektur & 3 cabang CNN (EEG dan EOG dua skala, EMG) + Bi-LSTM 2 lapis; 1.089.477 parameter \\
+Eksperimen & CNN vs \eng{baseline} (SC-20, SC-78); 9 lengan ablasi, termasuk 2×2 \eng{loss}; kebocoran (CNN dan GBDT); uji eksternal ST (3 model, plasebo dan temazepam) \\
+Model \eng{deep learning} yang dilatih & 656 (12 konfigurasi; 3 \eng{seed}, kecuali kebocoran 1; 10--20 \eng{fold}, kecuali model akhir ST) \\
+Model GBDT yang dilatih & 131 (total 787 model) \\
+Protokol evaluasi & per subjek: 20 \eng{fold} (SC-20), 10 \eng{fold} (SC-78), subjek validasi terpisah di setiap \eng{fold} untuk penghentian dini; uji \eng{zero-shot} (ST) \\
+Perbandingan berpasangan per subjek & 31 (IK \eng{bootstrap} 10.000 ulangan, Wilcoxon; Holm pada 3 keluarga) \\
+Waktu GPU tercatat & ≈ 20 jam (RTX 3050 6 GB) \\
+\bottomrule
+\end{tabular}
+\end{table}

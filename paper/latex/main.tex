@@ -1,0 +1,101 @@
+\documentclass[10pt,a4paper,conference]{IEEEtran}
+% Makalah akhir (IF542-F) Deep Learning, Kelompok 8, Informatika UMN.
+% Sumber kebenaran: paper/latex/ (lihat paper/STATUS.md). Tabel di tabel/ dan gambar di gambar/ dibangkitkan skrip.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{textcomp}
+\usepackage{icomma}
+\usepackage[output-decimal-marker={,}, group-separator={.}, group-minimum-digits=4]{siunitx}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs,array,multirow,makecell}
+\usepackage{xcolor}
+\usepackage{newunicodechar}
+\usepackage[hidelinks]{hyperref}
+\usepackage[noabbrev,capitalise]{cleveref}
+
+% Karakter Unicode yang dipakai di teks (format angka Indonesia ditulis langsung di sumber)
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{µ}{\ensuremath{\mu}}
+\newunicodechar{²}{\ensuremath{^{2}}}
+\newunicodechar{⁻}{\ensuremath{^{-}}}
+\newunicodechar{⁴}{\ensuremath{^{4}}}
+
+% Penomoran gaya Indonesia: Bagian 4.3, Gambar 3, Tabel 2
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsectiondis}{\thesubsection.}
+\renewcommand{\thesectiondis}{\thesection.}
+\renewcommand{\thetable}{\arabic{table}}
+\addto\captionsindonesian{%
+  \renewcommand{\refname}{Daftar Pustaka}%
+  \renewcommand{\abstractname}{Abstrak}%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}}
+\renewcommand{\IEEEkeywordsname}{Kata kunci}
+\crefname{section}{Bagian}{Bagian}
+\crefname{subsection}{Bagian}{Bagian}
+\crefname{figure}{Gambar}{Gambar}
+\crefname{table}{Tabel}{Tabel}
+\crefname{equation}{Persamaan}{Persamaan}
+\crefname{enumi}{butir}{butir}
+\newcommand{\crefpairconjunction}{ dan }
+\newcommand{\crefmiddleconjunction}{, }
+\newcommand{\creflastconjunction}{, dan }
+\newcommand{\crefrangeconjunction}{ sampai }
+\newcommand{\crefpairgroupconjunction}{ dan }
+\newcommand{\creflastgroupconjunction}{, dan }
+
+% Istilah asing dicetak miring
+\newcommand{\eng}[1]{\textit{#1}}
+\newcommand{\MF}{MF1}
+
+\begin{document}
+
+\title{Klasifikasi Tahap Tidur Otomatis dengan CNN Multi-Cabang dan Bi-LSTM Multimodal: Evaluasi Terkontrol dan Uji Eksternal \textit{Zero-Shot} pada Sleep-EDF Expanded}
+
+\author{%
+\IEEEauthorblockN{Jap Feodrian Calvin}
+\IEEEauthorblockA{\textit{Program Studi Informatika}\\
+\textit{Universitas Multimedia Nusantara}\\
+Tangerang, Indonesia\\
+NIM 00000083500}
+\and
+\IEEEauthorblockN{Alya Virgia Aurelline}
+\IEEEauthorblockA{\textit{Program Studi Informatika}\\
+\textit{Universitas Multimedia Nusantara}\\
+Tangerang, Indonesia\\
+NIM 00000111025}
+\and
+\IEEEauthorblockN{Rio Hawari Putra Hakim}
+\IEEEauthorblockA{\textit{Program Studi Informatika}\\
+\textit{Universitas Multimedia Nusantara}\\
+Tangerang, Indonesia\\
+NIM 00000109470}}
+
+\maketitle
+
+\input{bagian/00_abstrak}
+\input{bagian/01_pendahuluan}
+\input{bagian/03_metode}
+\input{bagian/04_hasil}
+\input{bagian/05_diskusi}
+\input{bagian/06_kesimpulan}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

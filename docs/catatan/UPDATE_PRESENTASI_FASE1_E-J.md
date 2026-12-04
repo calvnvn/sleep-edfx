@@ -1,7 +1,7 @@
 # Pembaruan Progres: Tahap *Pre-processing* (Bagian E sampai J) dan Rencana Berikutnya
 
 **Proyek:** *Automated Sleep Stage Classification using Multimodal Hybrid Deep Learning*
-**Mata kuliah:** *Deep Learning* (AI706), Informatika, Universitas Multimedia Nusantara, Kelompok 8
+**Mata kuliah:** *Deep Learning* (IF542-F), Informatika, Universitas Multimedia Nusantara, Kelompok 8
 **Disusun:** 9 November 2026 (diperbarui dengan penjelasan konsep tiap tahap)
 
 Dokumen ini ditulis agar dapat dibaca sendiri tanpa dokumen lain. Bagian 1 sampai 3 memberi ringkasan, konteks, dan posisi dalam kerangka penelitian. Bagian 4 menjelaskan dasar teknis yang dikerjakan sebelumnya (Bagian A sampai D pada notebook `02_preprocessing`). Bagian 5 menjelaskan secara rinci pekerjaan minggu ini (Bagian E sampai J), termasuk alur data dan cara membaca setiap keluaran. Bagian 6 mencatat revisi pada dokumen kerangka penelitian, Bagian 7 menguraikan rencana minggu depan, Bagian 8 mencatat keterbatasan, Bagian 9 mengantisipasi pertanyaan, dan Bagian 10 berisi skrip singkat untuk dibacakan kepada dosen. Seluruh angka berasal dari keluaran notebook yang telah dijalankan pada seluruh 153 rekaman, bukan dari literatur, kecuali ditandai dengan sitasi.

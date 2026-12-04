@@ -1,0 +1,27 @@
+% Dibangkitkan oleh paper/tools/buat_tabel.py — jangan disunting langsung.
+\begin{table}[!t]
+\centering
+\caption{Perbandingan dengan model terbitan pada SC-78 dengan validasi silang per subjek, diurutkan menurut \MF{}.}
+\label{tab:literatur}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Masukan & \eng{Fold} & \MF{} & κ & F1-N1 \\
+\midrule
+DeepSleepNet\textsuperscript{a}~\cite{supratak2017deepsleepnet,eldele2021attention} & Fpz-Cz & 20 & 71,8 & 0,70 & 45,0 \\
+SleepTransformer~\cite{phan2022sleeptransformer} & Fpz-Cz & 10 & 74,3 & 0,743 & 40,4 \\
+AttnSleep\textsuperscript{c}~\cite{eldele2021attention} & Fpz-Cz & 20 & 75,1 & 0,74 & 42,0\textsuperscript{b} \\
+SeqSleepNet, 3 \eng{epoch}\textsuperscript{a}~\cite{phan2019seqsleepnet,eldele2021attention} & Fpz-Cz & 20 & 76,3 & 0,76 & 46,0 \\
+\eng{Baseline} GBDT (penelitian ini) & EEG\textsuperscript{2}+EOG+EMG & 10 & 76,5 & 0,739 & 51,0 \\
+EEGSNet\textsuperscript{c}~\cite{li2022deep} & Fpz-Cz & 20 & 77,26 & 0,77 & 50,03 \\
+MMASleepNet~\cite{zheng2022mmasleepnet} & EEG\textsuperscript{2}+EOG+EMG & 10 & 77,60 & 0,761 & 49,05 \\
+\textbf{CNN + Bi-LSTM (penelitian ini)} & EEG\textsuperscript{2}+EOG+EMG & 10 & \textbf{78,0} & \textbf{0,774} & \textbf{52,7} \\
+AttnSleep, 3 \eng{epoch}\textsuperscript{c}~\cite{eldele2021attention} & Fpz-Cz & 20 & 78,1 & 0,77 & 47,4 \\
+XSleepNet2~\cite{phan2022xsleepnet} & Fpz-Cz+EOG & 10 & 78,7 & 0,778 & -- \\
+CMT\textsuperscript{c}~\cite{pradeepkumar2024toward} & Fpz-Cz+EOG & 5 & 79,4 & 0,785 & 54,3 \\
+SalientSleepNet~\cite{jia2021salientsleepnet} & Fpz-Cz+EOG & 20 & 79,5 & -- & 54,2 \\
+\bottomrule
+\multicolumn{6}{@{}p{0.95\columnwidth}@{}}{\textsuperscript{a}Diuji ulang oleh Eldele dkk.~\cite{eldele2021attention}. \textsuperscript{b}Tabel lain di makalah yang sama memberi 42,1. \textsuperscript{c}Titik penghentian pelatihan atau hiperparameter dipilih dengan \eng{fold} uji~\cite{li2022deep,eldele2021attention,pradeepkumar2024toward}. EEG\textsuperscript{2}: Fpz-Cz dan Pz-Oz. Protokol, aturan \eng{trimming}, dan sumber angka (laporan sendiri atau uji ulang) berbeda antarbaris.}
+\end{tabular}
+\end{table}

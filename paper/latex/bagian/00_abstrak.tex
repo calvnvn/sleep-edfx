@@ -1,0 +1,16 @@
+\begin{abstract}
+Penilaian manual tahap tidur padat karya, dan kesepakatan penilai dengan skor mayoritas pada tahap N1 hanya 63\%. Penelitian ini mengevaluasi secara terkontrol CNN multi-cabang untuk EEG, EOG, dan EMG dengan Bi-LSTM pada Sleep-EDF Expanded: 78 subjek Sleep Cassette (SC) sebagai data utama dan 22 subjek Sleep Telemetry (ST), separuh malamnya di bawah temazepam, sebagai uji eksternal. Evaluasi memakai validasi silang per subjek, tiga \eng{seed}, uji Wilcoxon, dan koreksi Holm. Pada SC, model mencapai \eng{macro-F1} 78,0 (κ 0,774) dan lebih baik daripada \eng{baseline} \eng{gradient boosting} (76,5) pada 48 dari 78 subjek ($p$ = 0,005), walaupun rerata keunggulannya belum terbukti. Pada ablasi dengan 20 subjek muda, hanya konteks antar-\eng{epoch} dari Bi-LSTM yang terbukti berkontribusi (−2,34 poin); \eng{focal loss} tidak lebih baik daripada \eng{cross-entropy}. Pembagian acak per \eng{epoch} menggelembungkan \eng{macro-F1} sebesar 10,2 poin. Tanpa penyetelan, model mencapai 79,0 pada ST, tidak terlihat lebih rendah daripada SC pada usia yang sama; EOG dan EMG menambah 3,17 poin dibandingkan EEG saja. Pada malam temazepam, REM lebih sering terbaca sebagai N2 pada 16 dari 22 subjek (eksploratif). Kinerja setara dengan model terbitan; nilai utamanya ada pada evaluasi terkontrol dan uji eksternal.
+\end{abstract}
+
+\begin{IEEEkeywords}
+klasifikasi tahap tidur, \eng{deep learning}, CNN, Bi-LSTM, kebocoran data, Sleep-EDF
+\end{IEEEkeywords}
+
+{\renewcommand{\abstractname}{Abstract}\renewcommand{\IEEEkeywordsname}{Keywords}
+\begin{abstract}
+Manual sleep staging is labor-intensive, and scorers agree with the majority score on only 63\% of N1 epochs. We evaluate, in a controlled way, a multi-branch EEG/EOG/EMG CNN with a Bi-LSTM on Sleep-EDF Expanded: 78 Sleep Cassette (SC) subjects for development and 22 Sleep Telemetry (ST) subjects, half of their nights under temazepam, for external testing, using subject-wise cross-validation, three seeds, Wilcoxon tests, and Holm correction. On SC, the model reaches a macro-F1 of 78.0 (κ 0.774) and beats a gradient-boosting baseline (76.5) in 48 of 78 subjects ($p$ = 0.005), though its mean gain is not established. In an ablation on 20 young subjects, only the Bi-LSTM's inter-epoch context contributes demonstrably (−2.34 points); focal loss is no better than cross-entropy. Random epoch-wise splitting inflates macro-F1 by 10.2 points. Without tuning, the model reaches 79.0 on ST, not visibly worse than on SC at matched ages; EOG and EMG add 3.17 points over EEG alone. On temazepam nights, REM is more often read as N2 in 16 of 22 subjects (exploratory). Performance matches published models; the main value lies in the controlled evaluation and external test.
+\end{abstract}
+
+\begin{IEEEkeywords}
+sleep staging, deep learning, CNN, Bi-LSTM, data leakage, Sleep-EDF
+\end{IEEEkeywords}}

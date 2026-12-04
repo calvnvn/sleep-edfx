@@ -1,0 +1,26 @@
+\section{Tinjauan Pustaka}
+\label{sec:tinjauan}
+
+\subsection{Model dengan EEG Kanal Tunggal}
+
+DeepSleepNet~\cite{supratak2017deepsleepnet} memperkenalkan CNN dua jalur pada EEG mentah: \eng{kernel} pendek untuk menangkap kapan suatu pola muncul dan \eng{kernel} panjang untuk menangkap kandungan frekuensinya, diikuti Bi-LSTM untuk membaca urutan \eng{epoch}. Pada SC-20 model ini mencapai \MF{} 76,9 dan F1-N1 46,6. SeqSleepNet~\cite{phan2019seqsleepnet} merumuskan masalah sebagai \eng{sequence-to-sequence}: deretan \eng{epoch} masuk dan deretan label keluar, dengan masukan berupa spektrogram. SleepTransformer~\cite{phan2022sleeptransformer} mengganti RNN dengan Transformer. Pada SC-78 tanpa pralatih, \MF{}-nya 74,3, yang menurut penulisnya sendiri berada di bawah model pesaing; pralatih pada data besar menaikkannya menjadi 78,8.
+
+\subsection{\eng{Attention} dan Multimodalitas}
+
+AttnSleep~\cite{eldele2021attention} memakai CNN multi-resolusi dan \eng{multi-head attention} pada Fpz-Cz. Model ini mencapai \MF{} 75,1 pada SC-78 dengan satu \eng{epoch} masukan dan 78,1 dengan tiga \eng{epoch}. Beberapa model menggabungkan lebih dari satu sinyal. SalientSleepNet~\cite{jia2021salientsleepnet} dan XSleepNet~\cite{phan2022xsleepnet} memakai EEG dan EOG; pada XSleepNet2, EOG menambah 0,8 poin \MF{} di atas EEG saja. Duan dkk.~\cite{duan2021novel} melaporkan bahwa fusi EEG dan EOG menaikkan akurasi sekitar 4 poin. Model \eng{cross-modal Transformer} (CMT)~\cite{pradeepkumar2024toward} menggabungkan EEG dan EOG dengan konteks 15 \eng{epoch}. MMASleepNet~\cite{zheng2022mmasleepnet} adalah studi yang masukannya paling mirip dengan penelitian ini: dua kanal EEG, EOG, dan EMG, dengan cabang CNN terpisah yang digabung lewat \eng{attention}.
+
+\subsection{Ketimpangan Kelas}
+
+N1 adalah kelas yang paling sulit di semua studi tersebut. Penanganan ketimpangan yang dipakai beragam: \eng{oversampling} saat pralatih~\cite{supratak2017deepsleepnet}, \eng{cross-entropy} berbobot dengan bobot tertinggi untuk N1~\cite{eldele2021attention,zheng2022mmasleepnet}, dan \eng{focal loss}~\cite{lin2017focal}, yang menurunkan bobot sampel yang sudah mudah diklasifikasikan~\cite{duan2021novel}. Namun \eng{focal loss} tidak menghapus kesulitan N1: dalam studi Duan dkk., hanya 28,9\% \eng{epoch} N1 yang terdeteksi~\cite{duan2021novel}. Studi-studi ini mengubah \eng{loss} bersamaan dengan arsitektur dan masukan, sehingga efek \eng{loss} itu sendiri tidak dapat dipisahkan.
+
+\subsection{Validasi dan Kebocoran Data}
+
+Saeb dkk.~\cite{saeb2017need} menunjukkan bahwa validasi silang per rekaman jauh melebih-lebihkan kinerja dibandingkan validasi silang per subjek. Dalam literatur \eng{sleep staging}, gejalanya terlihat dalam beberapa bentuk. EEGSNet melaporkan \MF{} 87,78 pada data delapan subjek yang dibagi per \eng{epoch}, tetapi 77,26 pada SC-78 dengan pembagian per subjek; himpunan datanya berbeda, sehingga selisih ini bukan ukuran langsung kebocoran. Titik penghentian pelatihan studi itu juga dipilih berdasarkan data uji~\cite{li2022deep}. Angka yang dilaporkan penulis sendiri juga dapat berbeda dari angka uji ulang oleh penulis lain~\cite{zheng2022mmasleepnet}.
+
+\subsection{Generalisasi dan Pengaruh Obat}
+
+Phan dan Mikkelsen~\cite{phan2022automatic} menyebut ketidakcocokan data antarinstitusi, populasi, dan perangkat sebagai salah satu tantangan \eng{sleep staging} otomatis. U-Sleep~\cite{perslev2021usleep} dilatih pada banyak kohort sekaligus, termasuk Sleep Telemetry, dan dievaluasi pada kohort yang tidak dilatih. Phan dkk.~\cite{phan2021towards} memindahkan model dari basis data Montreal Archive of Sleep Studies (MASS) ke malam plasebo Sleep Telemetry. Transfer langsung tanpa penyetelan memberi \MF{} 73,0, lebih rendah daripada model yang dilatih dari nol pada data sasaran (74,5) maupun model yang disetel ulang (76,2). Dari sisi farmakologi, pada dewasa muda sehat, temazepam 15 mg (\eng{open-label}), obat golongan benzodiazepin, menaikkan aktivitas pita \eng{spindle} dan menurunkan aktivitas gelombang lambat tanpa mengubah porsi REM secara bermakna~\cite{plante2015effects,plante2016effects}. Tinjauan farmakoterapi merangkum bahwa benzodiazepin hipnotik umumnya menaikkan N2 dan aktivitas \eng{spindle} serta menekan tidur gelombang lambat dan REM, dengan bukti yang sebagian besar berasal dari studi kecil~\cite{palagini2022pharmacotherapeutic}. Belum jelas bagaimana perubahan EEG semacam ini memengaruhi model yang dilatih pada rekaman tanpa obat.
+
+\subsection{Posisi Penelitian Ini}
+
+Penelitian ini memakai rancangan yang sudah dikenal, yaitu CNN dua skala dan Bi-LSTM dengan masukan yang sama seperti MMASleepNet. Kontribusinya tidak terletak pada arsitektur, melainkan pada evaluasinya. Setiap komponen diisolasi dengan protokol per subjek yang seragam, kebocoran diukur pada model yang sama, dan model diuji tanpa penyetelan pada data dengan perangkat berbeda dan pengaruh obat, dengan pembanding untuk perbedaan perangkat dan usia. Perbandingan angka dengan model-model di atas disajikan di \cref{sec:hasillit}.

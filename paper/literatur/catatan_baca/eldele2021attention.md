@@ -1,0 +1,57 @@
+# eldele2021attention
+
+- **Rujukan (gaya IEEE):** E. Eldele, Z. Chen, C. Liu, M. Wu, C.-K. Kwoh, X. Li, dan C. Guan, "An attention-based deep learning approach for sleep stage classification with single-channel EEG," *IEEE Trans. Neural Syst. Rehabil. Eng.*, vol. 29, hlm. 809–818, 2021, doi: 10.1109/TNSRE.2021.3076234.
+- **DOI:** 10.1109/TNSRE.2021.3076234 | **Crossref:** cocok (judul sama; *IEEE Transactions on Neural Systems and Rehabilitation Engineering*; vol. 29; hlm. 809–818; terbit 2021; tujuh penulis sama urutannya). Crossref tidak mencantumkan nomor terbitan.
+- **Akses yang dibaca:** PDF lokal versi penerbit (lisensi CC BY 4.0), `D:\Downloads\An_Attention-Based_Deep_Learning_Approach_for_Sleep_Stage_Classification_With_Single-Channel_EEG.pdf`. Teks diekstrak dengan `pdftotext`; Tabel I–VI dibaca dari halaman yang dirender sebagai gambar (tabel di PDF berupa gambar).
+- **Status:** [B] dibaca dari sumber asli (Bag. II-D, III-A, III-C, III-D; Tabel I, II, III, V, VI).
+- **Data dan protokol:**
+  - Sleep-EDF-20 (20 subjek) dan Sleep-EDF-78 (78 subjek), hanya rekaman *Sleep Cassette*; juga SHHS (329 subjek, C4-A1) (hlm. 813–814).
+  - Pra-pemrosesan: *epoch* UNKNOWN dibuang, N3 dan N4 digabung, *Wake* hanya 30 menit sebelum dan sesudah periode tidur (*trimming* ±30 menit) (hlm. 814).
+  - Validasi silang 20-*fold* per subjek: subjek dibagi ke 20 kelompok; pada SC-20 ini setara LOSO. Prediksi 20 *fold* digabung sebelum metrik dihitung (hlm. 815).
+  - Tidak ada himpunan validasi terpisah. Penulis menyatakan hiperparameter dipilih berdasarkan kinerja lintas *fold* tersebut (hlm. 815), yaitu *fold* yang juga dipakai sebagai uji. Ini berpotensi memberi bias optimistis.
+  - Semua model dilatih 100 *epoch* pelatihan per putaran; Adam, lr 1e-3 turun ke 1e-4 setelah 10 *epoch*, *batch* 128 (hlm. 815–816).
+- **Masukan:** satu kanal EEG Fpz-Cz, sinyal 1D mentah 30 detik, 100 Hz. Model utama memakai 1 *epoch*; Tabel VI memakai 3 *epoch* (label *epoch* tengah).
+- **Arsitektur:** MRCNN dua cabang (kernel kecil 50 dan lebar 400 pada 100 Hz, aktivasi GELU) + AFR (*residual squeeze-and-excitation*) + *temporal context encoder* (*multi-head attention* dengan konvolusi kausal, 5 *head*, d = 80 untuk Sleep-EDF) (hlm. 811–813, 816). Jumlah parameter tidak dilaporkan di teks utama.
+- **Ketimpangan kelas:** *cross-entropy* berbobot *class-aware* (pers. 11–12, hlm. 813):
+  - *w*ₖ = µₖ · max(1, log(µₖ · *M* / *M*ₖ)); *M* = jumlah sampel total, *M*ₖ = jumlah sampel kelas *k*.
+  - µₖ = *a*/*K* untuk N3, *b*/*K* untuk W, N2, REM, *c*/*K* untuk N1, dengan *a* < *b* < *c* (*K* = jumlah kelas). Jadi N1 mendapat bobot tertinggi dan N3 terendah.
+  - Nilai *a*, *b*, *c* berbeda per himpunan data dan hanya dibahas di Suplemen S.II (tidak dibaca).
+  - Tidak memakai *oversampling*.
+- **Hasil (dengan lokasi):**
+  - Tabel I (hlm. 814), jumlah *epoch* per kelas:
+    - SC-20: W 8.285 (19,6%), N1 2.804 (6,6%), N2 17.799 (42,1%), N3 5.703 (13,5%), REM 7.717 (18,2%); total 42.308.
+    - SC-78: W 65.951 (33,7%), N1 21.522 (11,0%), N2 69.132 (35,4%), N3 13.039 (6,7%), REM 25.835 (13,2%); total 195.479.
+  - Tabel V (hlm. 815), AttnSleep 1 *epoch*:
+    - SC-20: ACC 84,4; MF1 78,1; κ 0,79; F1-N1 42,6.
+    - SC-78: ACC 81,3; MF1 75,1; κ 0,74; F1-N1 42,0.
+  - Tabel II dan III (matriks konfusi, hlm. 814): F1-N1 42,8 (SC-20) dan 42,1 (SC-78). Saya menghitung ulang dari matriks konfusi:
+    - SC-20: F1-N1 42,75; MF1 78,09; ACC 84,52; κ 0,787.
+    - SC-78: F1-N1 42,06; MF1 75,08; ACC 81,30; κ 0,742.
+    - Jumlah baris matriks sama persis dengan Tabel I. Jadi Tabel II–III konsisten secara internal; Tabel V berbeda 0,1–0,2 poin untuk F1-N1 (dan 0,1 untuk ACC SC-20).
+  - Tabel V, model lain yang **diuji ulang** oleh Eldele dkk. dengan kode terbitan:
+    - DeepSleepNet SC-20: MF1 76,6; κ 0,76; F1-N1 45,5.
+    - DeepSleepNet SC-78: ACC 77,8; MF1 71,8; κ 0,70; F1-N1 45,0.
+  - Tabel VI (hlm. 817), masukan 3 *epoch*:
+    - SeqSleepNet (**diuji ulang**) SC-20: ACC 84,6; MF1 78,0; κ 0,79; F1-N1 43,8.
+    - SeqSleepNet (**diuji ulang**) SC-78: ACC 82,6; MF1 76,3; κ 0,76; F1-N1 46,0.
+    - AttnSleep SC-20: ACC 85,6; MF1 80,9; κ 0,80; F1-N1 47,9.
+    - AttnSleep SC-78: ACC 82,9; MF1 78,1; κ 0,77; F1-N1 47,4.
+- **Klaim yang dapat dipakai makalah:**
+  - Kerangka *trimming* ±30 menit dan validasi 20-*fold* per subjek adalah protokol baku untuk SC-20/SC-78 (Bag. III-A dan III-C, hlm. 814–815).
+  - Jumlah *epoch* per kelas Tabel I dapat dipakai sebagai acuan kesetaraan pra-pemrosesan.
+  - N1 adalah kelas terburuk, F1 di bawah 50, terutama tertukar dengan W, REM, dan N2 (Bag. III-B, hlm. 815).
+  - Memperpanjang konteks dari 1 ke 3 *epoch* menaikkan MF1 AttnSleep di kedua himpunan data (Tabel V vs VI).
+  - *Loss* berbobot kelas menaikkan MF1 tanpa beban komputasi tambahan (ablasi Gbr. 6, hlm. 816).
+- **Perbedaan dengan dokumen kelompok:**
+  - F1-N1: CAT menulis 42,6 / 42,0 (= Tabel V), UTS menulis 42,8 / 42,1 (= Tabel II–III). **Keduanya tercetak di makalah**; sumbernya tidak konsisten secara internal. Rekomendasi:
+    - Di tabel pembanding, pakai Tabel V (42,6 / 42,0), karena MF1, κ, dan angka uji ulang model lain diambil dari tabel yang sama.
+    - Beri catatan kaki bahwa Tabel II–III (matriks konfusi) memberi 42,8 / 42,1.
+    - Selalu sebutkan tabelnya.
+  - Semua angka lain yang diklaim kelompok **cocok**: Tabel I SC-78 dan SC-20; MF1/κ 78,1/0,79 dan 75,1/0,74; DeepSleepNet uji ulang SC-78 71,8/0,70/45,0; SeqSleepNet uji ulang SC-78 76,3/0,76/46,0 dan SC-20 78,0/0,79/43,8; AttnSleep 3 *epoch* SC-20 80,9/0,80/47,9 dan SC-78 78,1/0,77/47,4.
+  - Belum tercatat di dokumen kelompok:
+    - Hiperparameter AttnSleep dipilih dari kinerja lintas *fold* uji (tanpa himpunan validasi). Perlu disebut bila protokol proyek (dengan validasi terpisah) dibandingkan dengannya.
+    - Rumus bobot kelas di CAT 3.2 sudah benar.
+- **BibTeX:**
+  ```bibtex
+  @article{eldele2021attention, author={Eldele, Emadeldeen and Chen, Zhenghua and Liu, Chengyu and Wu, Min and Kwoh, Chee-Keong and Li, Xiaoli and Guan, Cuntai}, title={An Attention-Based Deep Learning Approach for Sleep Stage Classification With Single-Channel {EEG}}, journal={IEEE Transactions on Neural Systems and Rehabilitation Engineering}, year={2021}, volume={29}, pages={809--818}, doi={10.1109/TNSRE.2021.3076234}}
+  ```

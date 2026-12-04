@@ -1,0 +1,17 @@
+% Dibangkitkan oleh paper/tools/buat_tabel.py — jangan disunting langsung.
+\begin{table*}[!t]
+\centering
+\caption{Himpunan data. Porsi kelas dihitung atas \eng{epoch} berlabel sesudah \eng{trimming}.}
+\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrcrrcl@{}}
+\toprule
+Data & Rekaman & Subjek & Usia (tahun) & Rerata durasi (jam) & \eng{Epoch} berlabel & W / N1 / N2 / N3 / REM (\%) & Peran \\
+\midrule
+SC-78 & 153 & 78 & 25--101 & 22,7 & 195.469 & 33,7 / 11,0 / 35,4 / 6,7 / 13,2 & Validasi silang \\
+SC-20 & 39 & 20 & 25--34 & 22,9 & 42.307 & 19,6 / 6,6 / 42,1 / 13,5 / 18,2 & Pengembangan, ablasi \\
+ST & 44 & 22 & 18--79 & 8,6 & 42.405 & 9,8 / 8,6 / 46,8 / 15,1 / 19,7 & Uji eksternal \\
+\bottomrule
+\end{tabular}
+\end{table*}

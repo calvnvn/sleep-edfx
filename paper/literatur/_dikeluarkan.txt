@@ -1,0 +1,25 @@
+# Rujukan terverifikasi yang diusulkan TIDAK masuk refs.bib (usulan Tahap 1, ditinjau pada ⏸2).
+# Format: kunci | alasan. Dibaca oleh paper/tools/gabung_bib.py.
+zhu2025research | identitas pasti (IEEE Access 13:75351–75362) tetapi klaim kelompok (13 subjek, 92,07, F1-N1 0,45, tanpa CV) tidak terverifikasi; hanya abstrak
+goldberger2000physiobank | halaman dataset Sleep-EDF kini meminta sitasi standar Pollard dkk. 2026; cukup satu sitasi platform
+liu2022multiscale | tidak melayani klaim yang belum dilayani rujukan lain (contoh pelaporan longgar sudah diwakili Zhao dkk. 2022); κ tidak konsisten, MF1 tidak ada
+fu2021deep | MF1 82,14 (Tabel 3) tidak dapat direkonstruksi dari Tabel 5 (≈ 75,6); hiperparameter disetel pada fold uji; tidak layak sebagai pembanding
+zhang2024multimodal | hanya abstrak ([A]); angka tidak boleh dipakai; peran "model Transformer multimodal" sudah diwakili rujukan [B] lain
+zhu2020convolution | selisih 84,5 vs 77,8 mencampur skema pembagian, subset, dan populasi; klaim kebocoran sudah dilayani eksperimen proyek, Saeb dkk. 2017, dan Kapoor & Narayanan 2023
+liu2024automatic | rentang "F1-N1 40–56%" tidak ada di sumber; klaim tinjauan sudah dilayani Loh dkk. 2020 dan Phan & Mikkelsen 2022
+vansweden1990alternative | montase Fpz-Cz/Pz-Oz cukup dirujuk ke halaman dataset; hanya abstrak
+friedman2001greedy | implementasi baseline cukup dirujuk ke scikit-learn (Pedregosa dkk. 2011)
+ohayon2004meta | tidak dikutip di naskah (klaim usia cukup didukung data proyek sendiri); dikeluarkan sejalan dengan permintaan pengguna mengurangi pustaka (Tahap 4)
+pathak2021stqs | [A]; hanya contoh studi tiga sinyal di luar Sleep-EDF; MMASleepNet sudah mewakili (pemangkasan pustaka Tahap 4, permintaan pengguna)
+efe2023cosleepnet | [A]; contoh kedua focal loss, sudah diwakili Duan dkk. 2021 (pemangkasan pustaka Tahap 4)
+satapathy2024machine | hanya latar "pendekatan serumpun dengan baseline"; tidak melayani klaim hasil (pemangkasan pustaka Tahap 4)
+zhao2022deep | contoh pelaporan tanpa validasi silang; celah validasi sudah dilayani Li dkk. 2022, Saeb dkk. 2017, Kapoor & Narayanan 2023 (pemangkasan pustaka Tahap 4)
+demsar2006statistical | [A]; hanya pembenaran umum uji Wilcoxon (pemangkasan pustaka Tahap 4)
+schuster1997bidirectional | rujukan LSTM cukup Hochreiter & Schmidhuber 1997 (pemangkasan pustaka Tahap 4)
+landis1977measurement | hanya untuk label "kesepakatan substansial"; kalimat dihapus (pemangkasan pustaka Tahap 4)
+welch1967use | nama metode (spektrum Welch) sudah jelas di teks (pemangkasan pustaka ke ~30, Tahap 4)
+hjorth1970eeg | nama parameter Hjorth sudah jelas di teks (pemangkasan pustaka ke ~30, Tahap 4)
+loshchilov2019decoupled | AdamW metode yang sangat dikenal (pemangkasan pustaka ke ~30, Tahap 4)
+cohen1960coefficient | κ Cohen metrik yang sangat dikenal (pemangkasan pustaka ke ~30, Tahap 4)
+supratak2020tinysleepnet | baris Tabel 6 paling lemah; klaim "setara" tetap ditopang AttnSleep 3 epoch dan MMASleepNet (pemangkasan pustaka ke ~30, Tahap 4)
+kapoor2023leakage | klaim kebocoran sudah ditopang Saeb dkk. 2017 dan Li dkk. 2022 serta eksperimen proyek (pemangkasan pustaka ke ~30, Tahap 4)

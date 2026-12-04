@@ -1,0 +1,66 @@
+\section{Pendahuluan}
+\label{sec:pendahuluan}
+
+\subsection{Latar Belakang}
+\label{sec:latar}
+
+Penilaian tahap tidur (\eng{sleep staging}) memberi satu label untuk setiap potongan 30 detik rekaman polisomnografi (PSG), yang disebut \eng{epoch}. Standar American Academy of Sleep Medicine (AASM) memakai lima tahap: Wake, N1, N2, N3, dan REM~\cite{iber2007aasm}. Penilaian ini menjadi dasar penapisan dan diagnosis gangguan tidur, dari apnea tidur obstruktif sampai narkolepsi~\cite{phan2022automatic}.
+
+Penilaian manual menghadapi dua masalah. Pertama, penilaian dikerjakan oleh tenaga terlatih dan satu malam rekaman memakan waktu lama, sehingga pekerjaan ini padat karya dan mahal~\cite{phan2022automatic}. Kedua, hasilnya tidak sepenuhnya konsisten. Dalam program reliabilitas AASM yang melibatkan lebih dari 2.500 penilai, kesepakatan dengan skor mayoritas hanya 82,6\% secara keseluruhan dan 63,0\% untuk N1~\cite{rosenberg2013aasm}. Meta-analisis terbaru memperkirakan koefisien κ Cohen antarpakar sebesar 0,76, dan hanya 0,24 untuk N1~\cite{lee2022interrater}.
+
+Kedua masalah ini membawa risiko. Penilaian manual tidak dapat diperluas untuk melayani kebutuhan jutaan penderita gangguan tidur~\cite{phan2022automatic}, sehingga jumlah pemeriksaan bergantung pada ketersediaan tenaga penilai. Hasil penilaian juga bergantung pada siapa penilainya: rekaman yang sama dapat dinilai berbeda oleh penilai yang berbeda, dan subjektivitas itu ikut terbawa ke model mana pun yang dilatih dari label pakar~\cite{phan2022automatic}. Karena itu, angka kesepakatan antarpakar di atas menjadi acuan yang wajar untuk menilai sistem otomatis.
+
+\eng{Deep learning} telah menjadi pendekatan utama untuk mengotomasi penilaian ini. Kebanyakan sistem memakai pengode per \eng{epoch}, umumnya \eng{convolutional neural network} (CNN), dan pengode urutan, umumnya \eng{recurrent neural network} (RNN), yang dioptimalkan bersama~\cite{phan2022automatic}. Ragam solusi itu dapat dikelompokkan menurut sinyal masukan, cara menangani kelas minoritas, serta cara evaluasi dan pengujian generalisasinya.
+
+Kelompok pertama memakai elektroensefalogram (EEG) kanal tunggal. DeepSleepNet~\cite{supratak2017deepsleepnet} memakai CNN dua jalur pada EEG mentah, dengan \eng{kernel} pendek untuk waktu kemunculan pola dan \eng{kernel} panjang untuk kandungan frekuensi, diikuti \eng{bidirectional long short-term memory} (Bi-LSTM), RNN yang membaca urutan \eng{epoch} dari dua arah. SeqSleepNet~\cite{phan2019seqsleepnet} merumuskan masalah sebagai \eng{sequence-to-sequence} dengan masukan spektrogram, SleepTransformer~\cite{phan2022sleeptransformer} mengganti RNN dengan Transformer, dan AttnSleep~\cite{eldele2021attention} memakai CNN multi-resolusi dengan \eng{multi-head attention}. Pada 78 subjek studi Sleep Cassette dari basis data Sleep-EDF Expanded (SC-78), \eng{macro-F1} (\MF{}, rerata F1 kelima kelas dengan bobot sama) model-model ini berkisar 71,8--78,1 (\cref{tab:literatur} di \cref{sec:hasillit}). SleepTransformer baru mencapai 78,8 setelah pralatih pada data besar, dan tanpa pralatih hanya 74,3.
+
+Kelompok kedua menggabungkan lebih dari satu sinyal. SalientSleepNet~\cite{jia2021salientsleepnet}, XSleepNet~\cite{phan2022xsleepnet}, dan \eng{cross-modal Transformer} (CMT)~\cite{pradeepkumar2024toward} memakai EEG dan elektrookulogram (EOG). Pada varian XSleepNet2, EOG menambah 0,8 poin \MF{} di atas EEG saja, dan Duan dkk.~\cite{duan2021novel} melaporkan kenaikan akurasi sekitar 4 poin dari fusi yang sama. MMASleepNet~\cite{zheng2022mmasleepnet} paling mirip dengan penelitian ini: dua kanal EEG, EOG, dan elektromiogram (EMG), dengan cabang CNN terpisah yang digabung lewat \eng{attention}.
+
+Kelas minoritas ditangani dengan tiga cara, yaitu \eng{oversampling}~\cite{supratak2017deepsleepnet}, \eng{cross-entropy} berbobot~\cite{eldele2021attention,zheng2022mmasleepnet}, atau \eng{focal loss}~\cite{lin2017focal}, yang menurunkan bobot sampel yang sudah mudah diklasifikasikan. Pada \eng{cross-entropy} berbobot, bobot tertinggi umumnya diberikan kepada N1~\cite{eldele2021attention,zheng2022mmasleepnet}. Namun, dengan \eng{focal loss} pun, Duan dkk. hanya mendeteksi 28,9\% \eng{epoch} N1~\cite{duan2021novel}.
+
+Selain arsitektur dan \eng{loss}, sebagian studi memperbaiki cara evaluasi dan menguji generalisasi. Validasi silang per rekaman jauh melebih-lebihkan kinerja dibandingkan validasi silang per subjek~\cite{saeb2017need}. Pada \eng{sleep staging}, EEGSNet melaporkan \MF{} 87,78 pada data yang dibagi per \eng{epoch}, tetapi 77,26 pada SC-78 dengan pembagian per subjek; himpunan datanya berbeda, sehingga selisih ini bukan ukuran langsung kebocoran~\cite{li2022deep}. Angka laporan sendiri juga dapat berbeda dari angka uji ulang oleh penulis lain~\cite{zheng2022mmasleepnet}. Untuk generalisasi, U-Sleep~\cite{perslev2021usleep} dilatih pada banyak kohort sekaligus, termasuk Sleep Telemetry, dan juga diuji pada kohort yang tidak ikut dilatih. Phan dkk.~\cite{phan2021towards} memindahkan model dari Montreal Archive of Sleep Studies (MASS) ke malam plasebo Sleep Telemetry; transfer tanpa penyetelan tertinggal dari model yang dilatih atau disetel pada data sasaran.
+
+Bila solusi-solusi tersebut dibandingkan, \MF{} model terbitan pada SC-78 hanya berbeda beberapa poin satu sama lain (71,8--79,5), sedangkan F1-N1 tetap jauh di bawah \MF{} pada semua model (\cref{tab:literatur}). Perbandingan ini memperlihatkan lima celah, masing-masing dengan risikonya sendiri.
+\begin{itemize}
+\item \textit{Celah modalitas.} Sebagian besar studi memakai EEG saja; dalam satu tinjauan sistematis, hanya sekitar seperempat studi yang memakai campuran sinyal~\cite{loh2020automated}. Pemakaian EEG, EOG, dan EMG sekaligus baru ditemukan pada sedikit studi, misalnya MMASleepNet~\cite{zheng2022mmasleepnet}. Padahal gerak mata cepat dan tonus otot yang rendah adalah penanda REM~\cite{iber2007aasm}; tanpa keduanya, model hanya bergantung pada EEG, yang pada REM mirip dengan N1 dan Wake.
+\item \textit{Celah kelas minoritas.} F1-N1 tetap rendah apa pun cara penanganan ketimpangannya. Risikonya, tahap yang paling ambigu bagi pakar tetap menjadi tahap terlemah pada model, sehingga keluaran otomatis paling tidak andal pada N1.
+\item \textit{Celah arsitektur.} Model makin kompleks~\cite{jia2021salientsleepnet,phan2022xsleepnet,pradeepkumar2024toward}, tetapi kontribusi tiap komponen jarang diisolasi dengan protokol yang seragam, dan Transformer tidak otomatis unggul tanpa pralatih pada data besar~\cite{phan2022sleeptransformer}. Studi-studi di atas juga mengubah \eng{loss} bersamaan dengan arsitektur dan masukan. Akibatnya, tidak diketahui komponen mana yang benar-benar perlu dipertahankan.
+\item \textit{Celah validasi.} Kebocoran data (\eng{data leakage}), yaitu terbawanya informasi data uji ke dalam pelatihan, menggelembungkan skor, misalnya bila data dibagi per \eng{epoch} atau per rekaman~\cite{saeb2017need}. Model yang dinilai dengan cara itu tampak lebih siap dipakai daripada kenyataannya, dan angkanya tidak dapat dibandingkan dengan hasil per subjek.
+\item \textit{Celah generalisasi.} Uji lintas data pada Sleep Telemetry umumnya melatih atau menyetel ulang model dengan data sasaran~\cite{perslev2021usleep,phan2021towards}, dan transfer tanpa penyetelan oleh Phan dkk. hanya memakai malam plasebo~\cite{phan2021towards}. Padahal perbedaan institusi, demografi, dan perangkat menurunkan akurasi model pada data baru~\cite{phan2022automatic}, dan obat tidur mengubah sinyal tidur itu sendiri. Temazepam, obat golongan benzodiazepin, menaikkan aktivitas pita \eng{spindle} dan menurunkan aktivitas gelombang lambat pada dewasa muda sehat tanpa mengubah porsi REM secara bermakna~\cite{plante2015effects,plante2016effects}. Tinjauan farmakoterapi menyebut benzodiazepin hipnotik umumnya menaikkan N2 dan aktivitas \eng{spindle} serta menekan tidur gelombang lambat dan REM, dengan bukti yang sebagian besar berasal dari studi kecil~\cite{palagini2022pharmacotherapeutic}. Dalam literatur yang ditinjau, belum ditemukan uji \eng{zero-shot}, yaitu pengujian tanpa pelatihan atau penyetelan ulang pada data sasaran, pada rekaman di bawah pengaruh obat tidur yang sekaligus memperhitungkan perbedaan perangkat dan usia. Kinerja model pada pasien yang memakai obat tidur karena itu belum diketahui.
+\end{itemize}
+
+Penelitian ini tidak mengusulkan arsitektur baru, tetapi mengevaluasi secara terkontrol satu rancangan yang lazim, yaitu CNN multi-cabang untuk EEG, EOG, dan EMG yang digabung dengan Bi-LSTM, dengan masukan yang sama seperti MMASleepNet. Data yang dipakai adalah PhysioNet Sleep-EDF Expanded, yang memuat studi Sleep Cassette (SC) dan Sleep Telemetry (ST); data SC dipakai dalam dua himpunan yang lazim di literatur, yaitu SC-20 (20 subjek pertama) dan SC-78. Penekanan penelitian ini ada pada cara evaluasinya, bukan pada arsitekturnya. Perbandingan angka dengan model-model di atas disajikan di \cref{sec:hasillit}.
+
+\input{tabel/tab_skala}
+
+Dengan rancangan tersebut, penelitian ini diharapkan memberi kontribusi berikut. Skala eksperimennya dirangkum di \cref{tab:skala}.
+\begin{itemize}
+\item \textit{Evaluasi terkontrol komponen.} Sembilan lengan ablasi, yaitu varian model atas empat faktor (konteks waktu, panjang jendela, fungsi \eng{loss} beserta bobot kelas, dan himpunan sinyal masukan), termasuk desain 2×2 yang memisahkan efek \eng{focal loss} dari efek bobot kelas, diuji berpasangan per subjek dengan koreksi Holm.
+\item \textit{Pengukuran kebocoran pada model yang sama.} Penggelembungan skor akibat pembagian per \eng{epoch} diukur langsung pada konfigurasi model yang sama dan pada \eng{baseline} di SC-20, dengan data dan protokol yang sama.
+\item \textit{Uji eksternal \eng{zero-shot}.} Model diuji tanpa penyetelan pada Sleep Telemetry, separuh malamnya di bawah pengaruh temazepam, dengan pembanding EEG saja untuk memisahkan pengaruh pergeseran EOG dan EMG, dan pembanding seusia untuk memperhitungkan perbedaan usia.
+\item \textit{Pelaporan yang dapat ditafsirkan.} Perbandingan model dinilai per subjek dengan tiga \eng{seed}, interval kepercayaan \eng{bootstrap}, dan uji Wilcoxon, dengan koreksi Holm untuk keluarga perbandingan ablasi dan uji eksternal; hasil negatif ikut dilaporkan.
+\end{itemize}
+
+\subsection{Rumusan Masalah}
+\label{sec:rumusan}
+
+Berdasarkan celah tersebut, masalah penelitian dirumuskan dalam empat pertanyaan. P1 dan P3 berkaitan dengan celah validasi, P2 dengan celah modalitas, kelas minoritas, dan arsitektur, sedangkan P4 dengan celah generalisasi.
+\begin{enumerate}
+\item[P1.] Apakah model ini lebih baik daripada \eng{baseline} fitur buatan tangan bila dinilai per subjek yang belum pernah dilihat?
+\item[P2.] Komponen mana yang benar-benar berkontribusi: konteks waktu, panjang jendela, fungsi \eng{loss}, bobot kelas, atau himpunan sinyal masukan?
+\item[P3.] Seberapa besar skor menggelembung bila data dibagi per \eng{epoch} sehingga terjadi kebocoran data?
+\item[P4.] Apakah model tetap akurat pada data dari perangkat lain dan di bawah pengaruh obat tidur?
+\end{enumerate}
+
+\subsection{Tujuan}
+\label{sec:tujuan}
+
+Tujuan penelitian ini adalah mengukur secara terkontrol kinerja CNN multi-cabang dengan Bi-LSTM untuk klasifikasi lima tahap tidur, komponen yang menentukan kinerja itu, besarnya penggelembungan skor akibat protokol evaluasi yang bocor, dan ketahanan model di luar data latih. Secara khusus, penelitian ini bertujuan untuk:
+\begin{enumerate}
+\item membandingkan model dengan \eng{baseline} fitur buatan tangan secara per subjek pada SC-20, SC-78, dan ST (P1);
+\item mengukur kontribusi konteks waktu, panjang jendela, fungsi \eng{loss}, bobot kelas, dan himpunan sinyal masukan melalui ablasi terkontrol (P2);
+\item mengukur besar penggelembungan skor akibat pembagian data per \eng{epoch} pada model dan data yang sama (P3); dan
+\item menguji model tanpa penyetelan pada Sleep Telemetry, termasuk malam di bawah pengaruh temazepam (P4).
+\end{enumerate}
+
+Bagian~\ref{sec:metode} menjabarkan data, pengolahan, model, dan protokol evaluasi. Bagian~\ref{sec:hasil} menyajikan hasil, Bagian~\ref{sec:diskusi} membahas kemungkinan penyebab hasil tersebut, dan Bagian~\ref{sec:kesimpulan} merangkum temuan serta pekerjaan lanjutan.

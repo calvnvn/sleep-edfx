@@ -24,3 +24,27 @@ runs/
 temp_*
 .vscode/
 .idea/
+
+# paper (laporan akhir): ekstrak sumber, cadangan Overleaf, berkas antara LaTeX
+paper/_ekstrak/
+paper/overleaf/*.zip
+*.aux
+*.log
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+
+# paper: hanya dek v4 yang dilacak; dek lama, pratinjau, font, dan PDF cek disimpan lokal
+paper/slides/Kelompok8_Presentasi.pdf
+paper/slides/Kelompok8_Presentasi.pptx
+paper/slides/v2/*.pptx
+paper/slides/v2/*.pdf
+paper/slides/v3/*.pptx
+paper/slides/v3/*.pdf
+paper/slides/v3/*.png
+paper/slides/v3/fonts/
+paper/latex/main_cek.pdf
+paper/overleaf/draf_teman_src/
